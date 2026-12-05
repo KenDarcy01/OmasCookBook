@@ -77,7 +77,7 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 >
 > For years Oma has kept her favourite recipes in a handwritten book: the cakes and tarts, the puddings, the breads, the soups and the Sunday dinners that the family grew up on. Now every one of them is here, written out clearly with ingredients and method, and photographed so you know what you're aiming for.
 >
-> • Browse by Baking, Puddings, Breads, Sunday dinner and Soups & starters
+> • Browse by category: baking, puddings, breads, dinners and more
 > • Large, easy-to-read text with step-by-step methods
 > • Recipes you've opened stay on your phone, so they're there in the kitchen even without a signal
 > • No account needed to read the recipes, and no ads
@@ -86,15 +86,43 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 
 **Keywords (iOS, 100 characters):** recipes,family,cookbook,baking,desserts,puddings,Irish,traditional,home cooking,cakes,bread,dinner
 **Category:** Food & Drink (secondary: Lifestyle)
-**Age rating:** 4+ / Everyone (no objectionable content, no user-to-user chat, no purchases inside the app)
+**Age rating:** 4+ / Everyone. In Apple's questionnaire answer None / No to everything: no violence, mature themes, gambling, medical, alcohol, user-generated content shared with other users, messaging, web browsing or purchases. (Recipes are only written by family admins; the public can't post.)
 **Price:** free (decided 2 Dec 2026). No in-app purchases, no ads.
 **Support URL:** https://omascookbook.app (help@omascookbook.app)
 **Privacy policy URL:** https://omascookbook.app/privacy/ (contact privacy@omascookbook.app)
-**Copyright:** © 2026 Oma's Cookbook (or your own name as the developer)
+**Copyright:** 2026 Ken Darcy (App Store Connect adds the ©; use the developer name shown on the account)
 
-**Review notes for Apple:** "Anyone can browse and read the recipes without signing in. Signing in is only for family members who add and edit recipes; it is not needed to use the app. A demo editor account can be provided on request." (If Apple asks to see editing, create a test editor account and give its sign-in here.)
+**Screenshots:** `docs/screenshots/` (taken from the real app by the **App Store screenshots** workflow; re-run it from Actions after big design changes).
+- `6.9-inch/` (1320 × 2868) and `6.5-inch/` (1284 × 2778): iPhone. App Store Connect only needs the 6.9" set; it scales it down for smaller iPhones.
+- `ipad-13-inch/` (2064 × 2752): needed because the app also runs on iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
+- Order: 1 home, 2 recipe list, 3 a recipe, 4 ingredients and method, 5 adding a recipe (admin).
+- Google Play: use the 6.9" set (any 9:16-ish phone screenshots of 320 to 3840 px work; at least 2).
 
-**Screenshots needed:** iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752) if iPad stays enabled; Play phone screenshots (at least 2). Take them of the recipe list, a recipe page, a category and the photo of a finished dish.
+## App Review (Apple) and App access (Google Play)
+
+The app has a sign-in, but only for family admins, so reviewers get a demo admin account:
+
+- **Email:** `appreview@omascookbook.app`
+- **Password:** not stored in this repo. It's in App Store Connect → the app → App Review Information, and Ken has it.
+- It's a *demo* admin (`oma_editors.demo = true`, migrations `20261203160000` and `20261203160100`): recipes it adds are saved as hidden drafts the public never sees, and it can only edit or delete recipes it added itself. It can't change the family's recipes.
+- If a reviewer deletes it (Account → Delete my account), re-run `supabase/migrations/20261203160100_oma_app_review_account.sql` from Actions → Apply database migrations → Run workflow. It comes back with the same password.
+- To clear reviewers' test recipes: `delete from public.oma_recipes where created_by = (select id from auth.users where email = 'appreview@omascookbook.app');` in a migration.
+
+**App Store Connect → App Review Information:** tick **Sign-in required**, enter the email and password above, and paste these notes:
+
+> Oma's Cookbook is a family recipe book. Anyone can browse and read every recipe without an account, and there is no sign-up: members of the public can't create accounts.
+>
+> Signing in is only for the family admins who copy out Oma's handwritten recipes and add or edit them. To sign in, scroll to the bottom of any screen and tap "Admin sign in", then use the demo account provided.
+>
+> The demo account is a real admin account with one safety limit: recipes it adds are saved as hidden drafts that the public never sees, and it can only edit or delete the recipes it added, not the family's own recipes.
+>
+> To try adding a recipe: tap "+ Add", type a recipe any way you like (or take a photo of a handwritten recipe card), then tap "Tidy it up". The app sends the text or photo to Anthropic (Claude) to lay it out as ingredients and steps, and can have Google (Gemini) paint a picture of the finished dish. This is explained in the privacy policy. Then tap "Save recipe".
+>
+> Account deletion: when signed in, tap Account (top right), then "Delete my account". Deleting the demo account removes it permanently; if you do, email help@omascookbook.app and we'll restore it straight away.
+>
+> The app is free, with no in-app purchases, ads or tracking. Contact: help@omascookbook.app
+
+**Google Play → App content → App access:** choose "All or some functionality is restricted", add the same email and password, and the instructions: "Browsing needs no login. Tap 'Admin sign in' at the bottom of any screen to sign in as an admin and add recipes."
 
 ## Privacy answers (draft)
 

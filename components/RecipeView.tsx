@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Ingredients } from "@/components/Ingredients";
 import { AiPicture } from "@/components/AiPicture";
 import { RecipeImage } from "@/components/RecipeImage";
-import { friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
+import { canChange, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
 import { formatMinutes, type Recipe } from "@/lib/recipe";
 
 /** A clear way back to the list. The native apps have no browser back button, so this is the only way out. */
@@ -31,7 +31,7 @@ function BackButton() {
 
 export function RecipeView() {
   const slug = useSearchParams().get("slug") ?? "";
-  const { isEditor } = useEditor();
+  const editor = useEditor();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -111,6 +111,7 @@ export function RecipeView() {
     );
   }
   const card = photoUrl(recipe.card_image_path);
+  const isEditor = canChange(editor, recipe);
 
   return (
     <article>
@@ -130,6 +131,7 @@ export function RecipeView() {
               <p className="eyebrow" style={{ margin: "0 0 6px" }}>{recipe.category}{recipe.season ? ` · ${recipe.season}` : ""}</p>
               <h1>{recipe.title}</h1>
               {recipe.subtitle && <p className="muted" style={{ margin: "6px 0 0" }}>{recipe.subtitle}</p>}
+              {recipe.published === false && <p className="muted" style={{ margin: "6px 0 0", fontWeight: 600 }}>Hidden draft: only admins can see this recipe.</p>}
             </div>
             {isEditor && (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

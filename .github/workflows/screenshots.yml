@@ -1,0 +1,39 @@
+name: App Store screenshots
+
+# Takes App Store screenshots of the real app (live recipes) and commits them to docs/screenshots/
+# on the branch it ran on. Run it from Actions → App Store screenshots → Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/screenshots.mjs", ".github/workflows/screenshots.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:native
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Take screenshots
+        run: |
+          (cd out && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          sleep 2
+          node scripts/screenshots.mjs
+      - name: Commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git diff --cached --quiet && exit 0
+          git commit -m "App Store screenshots"
+          git push

@@ -8,7 +8,7 @@ import { NewPasswordForm } from "./NewPasswordForm";
 
 /** Sign in, change password, sign out, or delete the account. */
 export function Account() {
-  const { session, isEditor, loading } = useEditor();
+  const { session, isEditor, isDemo, loading } = useEditor();
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -50,7 +50,9 @@ export function Account() {
         <h1 style={{ fontSize: 30 }}>Your account</h1>
         <p style={{ margin: 0 }}>
           Signed in as <b>{session.user.email}</b>
-          {isEditor ? ". You can add and change recipes." : ". This account isn't an admin, so it can only read recipes."}
+          {isDemo
+            ? ". This is a demo admin account: you can add recipes and change the ones you add. They're saved as hidden drafts, so the public never sees them."
+            : isEditor ? ". You can add and change recipes." : ". This account isn't an admin, so it can only read recipes."}
         </p>
         <button type="button" className="btn alt" onClick={() => signOut()}>Sign out</button>
       </div>

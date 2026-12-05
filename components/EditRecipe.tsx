@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RecipeFields } from "@/components/RecipeFields";
-import { deleteRecipe, friendlyError, getRecipe, updateRecipe } from "@/lib/data";
+import { canChange, deleteRecipe, friendlyError, getRecipe, updateRecipe, useEditor } from "@/lib/data";
 import type { Recipe } from "@/lib/recipe";
 import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 
@@ -12,6 +12,7 @@ import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 export function EditRecipe() {
   const slug = useSearchParams().get("slug") ?? "";
   const router = useRouter();
+  const editor = useEditor();
   const [original, setOriginal] = useState<Recipe | null | undefined>(undefined);
   const [draft, setDraft] = useState<Recipe | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +41,16 @@ export function EditRecipe() {
   }
 
   const back = `/recipe/?slug=${encodeURIComponent(slug)}`;
+
+  if (!editor.loading && !canChange(editor, original)) {
+    return (
+      <div className="empty">
+        <p className="hand" style={{ fontSize: 30 }}>This recipe can&apos;t be changed from this account.</p>
+        <p className="muted">The demo account can only change recipes it added itself.</p>
+        <Link href={back} className="btn">Back to the recipe</Link>
+      </div>
+    );
+  }
 
   async function save() {
     if (!draft) return;
