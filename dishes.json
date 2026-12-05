@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "chocolate-tiramisu-cake",
+    "title": "Chocolate Tiramisu Cake",
+    "subtitle": "Four-layer chocolate sponge with coffee-amaretto syrup and mascarpone icing",
+    "category": "Baking",
+    "img": "/img/dishes/chocolate-tiramisu-cake.webp"
+  },
+  {
+    "slug": "tiramisu-trifle",
+    "title": "Tiramisu Trifle",
+    "subtitle": "Coffee and Amaretto trifle with mascarpone, custard and chocolate",
+    "category": "Puddings",
+    "img": "/img/dishes/tiramisu-trifle.webp"
+  },
+  {
+    "slug": "chocolate-eclairs",
+    "title": "Chocolate Eclairs",
+    "subtitle": "Choux pastry fingers with whipped cream and a dark chocolate top",
+    "category": "Baking",
+    "img": "/img/dishes/chocolate-eclairs.webp"
+  },
+  {
+    "slug": "coffee-walnut-cupcakes",
+    "title": "Coffee & Walnut Cupcakes",
+    "subtitle": "Coffee sponge with walnuts and a coffee butter icing",
+    "category": "Baking",
+    "img": "/img/dishes/coffee-walnut-cupcakes.webp"
+  },
+  {
+    "slug": "ultimate-chocolate-gateau",
+    "title": "Ultimate Chocolate Gateau",
+    "subtitle": "Three-layer chocolate sponge with chocolate buttercream and chocolate triangles",
+    "category": "Baking",
+    "img": "/img/dishes/ultimate-chocolate-gateau.webp"
+  },
+  {
+    "slug": "chocolate-and-salted-caramel-loaf-cake",
+    "title": "Chocolate and Salted Caramel Loaf Cake",
+    "subtitle": "Chocolate loaf with caramel buttercream and pretzels on top",
+    "category": "Baking",
+    "img": "/img/dishes/chocolate-and-salted-caramel-loaf-cake.webp"
+  },
+  {
+    "slug": "upside-down-caramel-banana-cake",
+    "title": "Upside Down Caramel Banana Cake",
+    "subtitle": "Bananas baked in a buttery caramel, turned out warm",
+    "category": "Baking",
+    "img": "/img/dishes/upside-down-caramel-banana-cake.webp"
+  },
+  {
+    "slug": "red-velvet-cake",
+    "title": "Red Velvet Cake",
+    "subtitle": "Two-layer red velvet with cream cheese frosting and chocolate-dipped strawberries",
+    "category": "Baking",
+    "img": "/img/dishes/red-velvet-cake.webp"
+  },
+  {
+    "slug": "walnut-coffee-cake",
+    "title": "Walnut & Coffee Cake",
+    "subtitle": "Three-layer walnut sponge with vanilla cream and coffee butter icing",
+    "category": "Baking",
+    "img": "/img/dishes/walnut-coffee-cake.webp"
+  },
+  {
+    "slug": "chocolate-fudge-frosting",
+    "title": "Chocolate Fudge Frosting",
+    "subtitle": "Rich, glossy chocolate ganache frosting for a layer cake",
+    "category": "Baking",
+    "img": "/img/dishes/chocolate-fudge-frosting.webp"
+  },
+  {
+    "slug": "moist-chocolate-cake",
+    "title": "Moist Chocolate Cake",
+    "subtitle": "Two-layer chocolate sponge made with sour cream and hot coffee",
+    "category": "Baking",
+    "img": "/img/dishes/moist-chocolate-cake.webp"
+  },
+  {
+    "slug": "crunchie-chocolate-biscuit-cake",
+    "title": "Crunchie Chocolate Biscuit Cake",
+    "subtitle": "No-bake fridge cake with Crunchie bars and digestives",
+    "category": "Baking",
+    "img": "/img/dishes/crunchie-chocolate-biscuit-cake.webp"
+  },
+  {
+    "slug": "mini-egg-chocolate-biscuit-cake-2",
+    "title": "Mini Egg Chocolate Biscuit Cake",
+    "subtitle": "No-bake Easter biscuit cake with mini eggs and marshmallows",
+    "category": "Baking",
+    "img": "/img/dishes/mini-egg-chocolate-biscuit-cake-2.webp"
+  }
+]
