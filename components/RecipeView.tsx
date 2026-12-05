@@ -1,13 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Ingredients } from "@/components/Ingredients";
 import { AiPicture } from "@/components/AiPicture";
 import { RecipeImage } from "@/components/RecipeImage";
 import { friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
 import { formatMinutes, type Recipe } from "@/lib/recipe";
+
+/** A clear way back to the list. The native apps have no browser back button, so this is the only way out. */
+function BackButton() {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      className="back-btn"
+      aria-label="Back to all recipes"
+      onClick={() => {
+        // Go back if there's somewhere to go (keeps the list's filters and scroll); a shared link opened fresh goes to the list.
+        if (window.history.length > 1) router.back();
+        else router.push("/recipes/");
+      }}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span>Recipes</span>
+    </button>
+  );
+}
 
 export function RecipeView() {
   const slug = useSearchParams().get("slug") ?? "";
@@ -101,6 +121,7 @@ export function RecipeView() {
       )}
       <div className="r-hero">
         <RecipeImage recipe={recipe} priority />
+        <BackButton />
       </div>
       <div className="r-body">
         <div className="wrap">
