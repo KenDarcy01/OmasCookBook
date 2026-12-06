@@ -27,11 +27,9 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turns what you say into text with Apple's speech recognition, so the recipe helper can read it.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos of recipe cards and finished dishes to add to the cookbook.</string>
+	<string>Take a photo of a recipe card to copy it into the cookbook, of a dish you'd like the recipe for, or of a finished dish for its recipe page.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose photos of recipe cards and dishes to add to the cookbook.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Save recipe photos to your photo library.</string>
+	<string>Choose a photo of a recipe card, or of a dish you'd like the recipe for, to add to the cookbook.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

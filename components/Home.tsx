@@ -35,7 +35,10 @@ export function Home() {
     return () => { alive = false; };
   }, [category, attempt]);
 
-  const featured = recipes && !category ? (recipes.find((r) => r.photo_path) ?? recipes[0]) : undefined;
+  // The big picture at the top is the newest of Oma's own recipes (AI-written ones aren't "from Oma").
+  const featured = recipes && !category
+    ? (recipes.find((r) => r.photo_path && !r.ai_generated) ?? recipes.find((r) => r.photo_path) ?? recipes[0])
+    : undefined;
   const rest = (recipes ?? []).filter((r) => r !== featured);
 
   return (
@@ -57,7 +60,7 @@ export function Home() {
         <Link href={recipeHref(featured.slug)} className="hero">
           <RecipeImage recipe={featured} priority />
           <div className="over">
-            <span className="tag">Latest from Oma</span>
+            <span className="tag">{featured.ai_generated ? "Newest recipe" : "Latest from Oma"}</span>
             <b>{featured.title}</b>
             <span style={{ opacity: 0.85, fontSize: 14 }}>
               {[featured.season, formatMinutes(featured.total_minutes), featured.yield_amount && `${featured.yield_amount} ${featured.yield_unit ?? ""}`]

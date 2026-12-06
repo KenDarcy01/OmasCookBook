@@ -86,7 +86,7 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 
 **Keywords (iOS, 100 characters):** recipes,family,cookbook,baking,desserts,puddings,Irish,traditional,home cooking,cakes,bread,dinner
 **Category:** Food & Drink (secondary: Lifestyle)
-**Age rating:** 4+ / Everyone. In Apple's questionnaire answer None / No to everything: no violence, mature themes, gambling, medical, alcohol, user-generated content shared with other users, messaging, web browsing or purchases. (Recipes are only written by family admins; the public can't post.)
+**Age rating:** 4+ / Everyone. In Apple's questionnaire answer None / No to everything (a few recipes use Guinness or brandy as an ingredient; that's cooking, not depicting drinking, so Alcohol stays None): no violence, mature themes, gambling, medical, alcohol, user-generated content shared with other users, messaging, web browsing or purchases. (Recipes are only written by family admins; the public can't post.)
 **Price:** free (decided 2 Dec 2026). No in-app purchases, no ads.
 **Support URL:** https://omascookbook.app (help@omascookbook.app)
 **Privacy policy URL:** https://omascookbook.app/privacy/ (contact privacy@omascookbook.app)
