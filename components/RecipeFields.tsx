@@ -7,7 +7,7 @@ type Editable = Omit<RecipeDraft, "questions"> & { questions?: string[] };
 const emptyIngredient = (): Ingredient => ({ name: "", amount: null, unit: "", original: null, note: null, needs_check: false });
 
 /** The editable parts of a recipe: name, details, ingredients, method and Oma's tip. Used when adding and editing. */
-export function RecipeFields<D extends Editable>({ draft, setDraft }: { draft: D; setDraft: React.Dispatch<React.SetStateAction<D | null>> }) {
+export function RecipeFields<D extends Editable>({ draft, setDraft, aiWritten = false }: { draft: D; setDraft: React.Dispatch<React.SetStateAction<D | null>>; aiWritten?: boolean }) {
   const set = <K extends keyof Editable>(k: K, v: Editable[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d));
   const setIng = (i: number, patch: Partial<Ingredient>) =>
     setDraft((d) => (d ? { ...d, ingredients: d.ingredients.map((x, j) => (j === i ? { ...x, ...patch, needs_check: false } : x)) } : d));
@@ -79,7 +79,7 @@ export function RecipeFields<D extends Editable>({ draft, setDraft }: { draft: D
       </div>
 
       <div className="field">
-        <label htmlFor="d-tip">Oma&apos;s tip</label>
+        <label htmlFor="d-tip">{aiWritten ? "Tip" : <>Oma&apos;s tip</>}</label>
         <input id="d-tip" type="text" value={draft.tip ?? ""} onChange={(e) => set("tip", e.target.value || null)} className="hand" style={{ fontSize: 22 }} />
       </div>
     </>
