@@ -17,7 +17,7 @@ The phone apps are the same cookbook as https://omascookbook.app/recipes/, wrapp
 - `npm run build:native` builds the static cookbook into `out/` for the app (no landing page; it opens on the recipe list).
 - `npx cap sync` copies it into the iOS and Android projects.
 - The **Phone apps** workflow (`.github/workflows/apps.yml`) builds both apps on every pull request and on `main`.
-  Nothing is signed or uploaded yet. The Android debug APK can be downloaded from the workflow run and installed on a phone for testing.
+  On `main` the iOS app goes to TestFlight and the Android app is signed for Google Play (see below). The Android debug APK can be downloaded from any run and installed on a phone for testing.
 
 To work on the apps on a Mac: `npm ci && npm run cap:ios && npx cap open ios` (Node 24 or newer).
 
@@ -35,7 +35,7 @@ To work on the apps on a Mac: `npm ci && npm run cap:ios && npx cap open ios` (N
    - `APP_STORE_CONNECT_ISSUER_ID`: the Issuer ID shown above the keys list
    - `APP_STORE_CONNECT_KEY_P8`: the whole text of the `.p8` file
 
-Done 3 Dec 2026. With those, the **iOS upload to TestFlight** job in the Phone apps workflow signs with Xcode's cloud-managed certificates (no certificate files, no fastlane match repo) and uploads a new build on every push to `main` that touches the app, or when the workflow is run by hand (Actions → Phone apps → Run workflow). The build number is the workflow run number.
+Done 3 Dec 2026. With those, the **iOS upload to TestFlight** job in the Phone apps workflow signs with Xcode's cloud-managed certificates (no certificate files, no fastlane match repo) and uploads a new build only when the workflow is run by hand (Actions → Phone apps → Run workflow), after asking Ken; merges to `main` no longer upload. The build number is the workflow run number.
 5. In App Store Connect → TestFlight, add yourself (and Oma) to an **Internal Testing** group, then install the TestFlight app on the phone to get each new build.
 
 **Must do before April 2027:** Apple will only accept uploads built with the iOS 27 SDK (Xcode 27), warning ITMS-90725.
@@ -44,10 +44,23 @@ The workflow already switches to the newest Xcode 27 by itself once the runner h
 change `runs-on: macos-latest` to a newer macOS runner image that includes Xcode 27.
 
 ### Google (internal testing, then production)
-1. In the Play Console, create the app "Oma's Cookbook" (app, **free**, declarations). Free is permanent on Play: a free app can never later become paid.
-2. Create an upload key once and add it as secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-3. Upload the first signed `.aab` to the internal testing track by hand (Google requires the first one in the console).
-4. For automatic uploads after that: a Google Cloud service account with access to the app in Play Console → Users and permissions, saved as the secret `PLAY_SERVICE_ACCOUNT_JSON`.
+Ken's personal Google Play developer account (not CoachSmart's). Package name `app.omascookbook`.
+
+1. In the Play Console, create the app "Oma's Cookbook" (App, **Free**, accept the declarations). Free is permanent on Play: a free app can never later become paid.
+2. Add the upload key as GitHub repository secrets (Settings → Secrets and variables → Actions):
+   - `ANDROID_KEYSTORE_BASE64`: the upload keystore (PKCS12, key alias `upload`), base64 encoded
+   - `ANDROID_KEYSTORE_PASSWORD`: its password (store and key share it)
+
+   The key was generated on 4 Dec 2026 (upload certificate SHA-256 `4F:B6:19:27:17:0F:86:D2:12:9C:10:1A:95:09:7F:2D:E3:E2:29:CB:52:DE:16:23:46:3C:5C:59:A4:96:80:89`).
+   Play App Signing keeps the real app signing key at Google, so if this upload key is ever lost it can be reset in Play Console → Test and release → App integrity.
+3. Run Actions → Phone apps → Run workflow. The **Android upload to Google Play** job builds a signed `.aab` (version code = run number) and keeps it as a download.
+   Google requires the very first bundle to be uploaded by hand: Play Console → Test and release → Testing → Internal testing → Create new release → upload that `.aab` → Save → Review → Roll out.
+   Add testers (email list) on the Testers tab and open the opt-in link on the phone.
+4. For automatic uploads: in Google Cloud Console (same Google account), create a project, enable the **Google Play Android Developer API**, create a service account and a JSON key for it.
+   In Play Console → Users and permissions → Invite new users, invite the service account's email with access to Oma's Cookbook and the permission **Release apps to testing tracks**.
+   Save the whole JSON file as the secret `PLAY_SERVICE_ACCOUNT_JSON`.
+   From then on each run by hand (Actions → Phone apps → Run workflow, after asking Ken) uploads a new build to internal testing (as a draft to roll out by hand while the app has never been reviewed).
+5. **Production on a new personal account:** Google requires a closed test with at least 12 testers opted in for 14 days in a row before production access can be requested.
 
 ### Supabase
 - Password reset emails from the app link to https://omascookbook.app/reset/, so `https://omascookbook.app/**` must be in Supabase Auth → URL Configuration → Redirect URLs.

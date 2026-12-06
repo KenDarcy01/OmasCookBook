@@ -28,7 +28,7 @@ export default function Page() {
           email address and a scrambled (hashed) copy of their password. There&apos;s no public sign-up.
         </li>
         <li>
-          <b>Recipes and photos.</b> The recipes, photos of recipe cards, photos of dishes and the pictures made for them. Recipes are
+          <b>Recipes and photos.</b> The recipes, photos of dishes and the pictures made for them. Recipes are
           public: anyone with the app or the website can read them, so admins shouldn&apos;t put private details in them.
         </li>
         <li>
@@ -47,8 +47,8 @@ export default function Page() {
           <b>Supabase</b> stores the sign-ins, recipes and photos, and runs the recipe helper and picture maker.
         </li>
         <li>
-          <b>Anthropic (Claude)</b> tidies up recipes. When you tap &ldquo;Tidy it up&rdquo;, what you typed or said and any photos of the
-          recipe card are sent to Claude. Claude also reads a recipe to describe the finished dish for the picture maker.
+          <b>Anthropic</b> provides the AI that tidies up recipes. When you tap &ldquo;Tidy it up&rdquo;, what you typed or said and any photos of the
+          recipe card are sent to this AI. It also reads a recipe to describe the finished dish for the picture maker.
         </li>
         <li>
           <b>Google (Gemini)</b> paints the picture of the finished dish from that description. Only the description is sent to Google, not

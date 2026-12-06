@@ -22,8 +22,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Google Play upload key. CI passes the keystore path and password (see docs/app-stores.md);
+    // without them the release bundle is built unsigned, as on pull requests.
+    def uploadKeystore = System.getenv("ANDROID_KEYSTORE_FILE")
+    def uploadPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    def canSign = uploadKeystore && uploadPassword && file(uploadKeystore).exists()
+    signingConfigs {
+        if (canSign) {
+            upload {
+                storeFile file(uploadKeystore)
+                storePassword uploadPassword
+                keyAlias "upload"
+                keyPassword uploadPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (canSign) {
+                signingConfig signingConfigs.upload
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

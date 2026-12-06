@@ -5,7 +5,7 @@ A family cookbook for Oma's recipes: mostly Irish bakes, puddings and Sunday din
 - **Add a recipe** (`/add/`): type or paste it, upload a photo of a handwritten card, or speak it. Claude tidies it into ingredients, steps, times and oven temperature, keeping ounces and gas marks next to the metric amounts and Oma's notes as "Oma's tip". Oma checks the draft and saves.
 - **Picture of the dish**: after tidying, the recipe gets an appetising photo of the finished dish, made from its name, ingredients and method. Oma can ask for another (optionally saying how it should look, e.g. "with custard"), use the dish photo from the card, or take her own. On a recipe page, editors can make a **New picture** any time and keep it or keep the current photo.
 - **Photo studio** (`/recipe/photo/?slug=…`): take or choose a photo; the plate is cut out in the browser and placed on a styled backdrop (marble, linen, wood, slate, tablecloth, cream, or your own), with light and colour fixed and a soft shadow.
-- **Browse** (`/`) and **recipe pages** (`/recipe/?slug=…`) with a servings scaler and Oma's original card. Recipes already opened on a device still show with no signal.
+- **Browse** (`/`) and **recipe pages** (`/recipe/?slug=…`) with a servings scaler. Recipes already opened on a device still show with no signal.
 - **Edit or delete a recipe** (`/recipe/edit/?slug=…`, editors only). Deleting also removes its photos.
 - **Account** (`/account/`): sign in, "Forgot your password?" (email link to `/reset/`), change password, sign out, and delete account (an App Store requirement).
 - **Privacy policy** (`/privacy/`).

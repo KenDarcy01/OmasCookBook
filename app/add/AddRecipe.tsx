@@ -12,8 +12,6 @@ import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 const WIP_KEY = "oma-cookbook:v1:add-draft";
 type Wip = { text: string; draft: RecipeDraft | null; picture: string | null; meta: { original_text: string | null; card_image_path: string | null } };
 
-type Way = "type" | "card" | "speak";
-
 // Minimal typing for the browser's built-in dictation (Chrome, Edge, Safari).
 type SpeechRec = {
   lang: string; continuous: boolean; interimResults: boolean;
@@ -30,7 +28,6 @@ function getSpeech(): (new () => SpeechRec) | null {
 
 export function AddRecipe() {
   const router = useRouter();
-  const [way, setWay] = useState<Way>("type");
   const [text, setText] = useState("");
   const [cards, setCards] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -111,6 +108,14 @@ export function AddRecipe() {
     return () => urls.forEach(URL.revokeObjectURL);
   }, [cards]);
 
+  function addCards(files: FileList | null) {
+    const picked = Array.from(files ?? []);
+    if (!picked.length) return;
+    setCards((c) => [...c, ...picked]);
+    setDish(null);
+    setMeta((m) => ({ ...m, card_image_path: null }));
+  }
+
   function toggleListening() {
     if (listening) {
       recRef.current?.stop();
@@ -130,7 +135,8 @@ export function AddRecipe() {
     rec.onend = () => setListening(false);
     rec.onerror = (e) => {
       setListening(false);
-      if (e.error === "not-allowed") setError("The microphone is blocked. Allow it in the browser to speak a recipe.");
+      if (e.error === "not-allowed") setError("The microphone is turned off for Oma's Cookbook. Allow it in your phone or browser settings to speak a recipe.");
+      else if (e.error === "service-not-allowed") setError("Speaking a recipe isn't available here. Type it or snap a photo of the card instead.");
     };
     recRef.current = rec;
     rec.start();
@@ -145,13 +151,9 @@ export function AddRecipe() {
       const { draft: result, dishPhoto } = await tidyRecipe(text, small);
       const found = dishPhoto && small[dishPhoto.card] ? await cropDishPhoto(small[dishPhoto.card], dishPhoto).catch(() => null) : null;
       setDish(found ? { blob: found, url: URL.createObjectURL(found) } : null);
-      // Keep the first card photo as a keepsake on the recipe.
-      let card_image_path: string | null = meta.card_image_path;
-      if (small.length && !card_image_path) {
-        card_image_path = await uploadImage("cards", small[0]).catch(() => null);
-      }
+      // The card photo is only used for the tidy-up; it isn't stored on the recipe.
       setDraft(result);
-      setMeta({ original_text: text.trim() || null, card_image_path });
+      setMeta({ original_text: text.trim() || null, card_image_path: null });
       setPicture(null);
       setPhotoChoice("picture");
       void paint(result);
@@ -191,48 +193,51 @@ export function AddRecipe() {
     <div className="add">
       <section className="panel" aria-labelledby="in-h">
         <h1 id="in-h" style={{ fontSize: 30 }}>Add a recipe</h1>
-        <div className="ways" role="tablist" aria-label="How to add it">
-          <button type="button" role="tab" aria-selected={way === "type"} className={`pill${way === "type" ? " on" : ""}`} onClick={() => setWay("type")}>Type or paste</button>
-          <button type="button" role="tab" aria-selected={way === "card"} className={`pill${way === "card" ? " on" : ""}`} onClick={() => setWay("card")}>Photo of a recipe card</button>
-          {canSpeak && (
-            <button type="button" role="tab" aria-selected={way === "speak"} className={`pill${way === "speak" ? " on" : ""}`} onClick={() => setWay("speak")}>Speak it</button>
+        <div className={`drop${cards.length ? " has" : ""}`}>
+          {cards.length ? (
+            <>
+              <div className="thumbs">{previews.map((u, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={i} src={u} alt={`Card photo ${i + 1}`} />
+              ))}</div>
+              <span className="small">{cards.length === 1 ? "Got it. Add the back of the card too if there is one." : `${cards.length} photos ready.`}</span>
+            </>
+          ) : (
+            <>
+              <b>Snap a photo of the recipe</b>
+              <span className="small">A card, a cookbook page, both sides are fine. The card is kept as a keepsake.</span>
+            </>
           )}
+          <div className="photo-btns">
+            <label className="btn take-photo">
+              <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { addCards(e.target.files); e.target.value = ""; }} />
+              📷 {cards.length ? "Take another" : "Take a photo"}
+            </label>
+            <label className="btn alt">
+              <input type="file" accept="image/*" multiple hidden onChange={(e) => { addCards(e.target.files); e.target.value = ""; }} />
+              🖼 Choose from photos
+            </label>
+            {cards.length > 0 && (
+              <button type="button" className="btn alt small" onClick={() => { setCards([]); setDish(null); setMeta((m) => ({ ...m, card_image_path: null })); }}>Remove photos</button>
+            )}
+          </div>
         </div>
 
-        {way === "card" && (
-          <label className={`drop${cards.length ? " has" : ""}`}>
-            <input type="file" accept="image/*" multiple hidden onChange={(e) => { setCards(Array.from(e.target.files ?? [])); setDish(null); setMeta((m) => ({ ...m, card_image_path: null })); }} />
-            {cards.length ? (
-              <div className="thumbs">{previews.map((u, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={u} alt={`Card photo ${i + 1}`} />
-            ))}</div>
-            ) : (
-              <>
-                <b>Choose a photo of the card</b>
-                <span className="small">Both sides are fine. The card is kept as a keepsake.</span>
-              </>
-            )}
-          </label>
-        )}
-
-        {way === "speak" && (
-          <div style={{ display: "grid", gap: 10, justifyItems: "start" }}>
-            <button type="button" className={`btn ${listening ? "butter" : ""}`} onClick={toggleListening}>
-              {listening ? "● Listening… tap to stop" : "🎙 Start talking"}
-            </button>
-            <span className="small">Tell it the way you&apos;d tell one of the grandchildren. What you say appears below.</span>
-          </div>
-        )}
-
         <div className="field">
-          <label htmlFor="recipe-text">{way === "card" ? "Anything to add? (optional)" : "The recipe"}</label>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <label htmlFor="recipe-text">{cards.length ? "Anything to add? (optional)" : "Or type, paste or say it"}</label>
+            {canSpeak && (
+              <button type="button" className={`btn small ${listening ? "butter" : "alt"}`} onClick={toggleListening}>
+                {listening ? "● Listening… tap to stop" : "🎙 Speak it"}
+              </button>
+            )}
+          </div>
           <textarea
             id="recipe-text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={"Apple tart. 8oz plain flour, 4oz butter, pinch of salt, a little cold water…\n\nWrite it any way you like. I'll tidy it up."}
-            style={way === "card" ? { minHeight: 100 } : undefined}
+            placeholder={listening ? "Tell it the way you'd tell one of the grandchildren…" : "Apple tart. 8oz plain flour, 4oz butter, pinch of salt, a little cold water…\n\nWrite it any way you like. I'll tidy it up."}
+            style={cards.length ? { minHeight: 100 } : undefined}
           />
         </div>
 

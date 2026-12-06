@@ -77,6 +77,8 @@ img { max-width: 100%; display: block; }
 /* recipe page */
 .r-hero { position: relative; height: clamp(260px, 45vw, 460px); background: var(--sand); }
 .r-hero img, .r-hero .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.back-btn { position: absolute; top: 14px; left: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 8px 16px 8px 10px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(6px); color: var(--ink); font: 600 16px var(--font-body), sans-serif; box-shadow: 0 2px 10px #0002; cursor: pointer; }
+.back-btn:hover { background: var(--paper); }
 .r-body { position: relative; margin-top: -28px; background: var(--paper); border-radius: 26px 26px 0 0; padding: 24px 0 60px; }
 .r-layout { display: grid; grid-template-columns: 340px 1fr; gap: 40px; margin-top: 22px; }
 .r-title h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
@@ -107,7 +109,11 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.55; }
 .add { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 26px 0 60px; align-items: start; }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 16px; }
 .ways { display: flex; gap: 8px; flex-wrap: wrap; }
-.drop { border: 2px dashed #d9c9b8; border-radius: 16px; padding: 18px; text-align: center; background: var(--paper); cursor: pointer; display: grid; gap: 6px; }
+.drop { border: 2px dashed #d9c9b8; border-radius: 16px; padding: 18px; text-align: center; background: var(--paper); display: grid; gap: 6px; }
+.photo-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.photo-btns label.btn { cursor: pointer; }
+/* Laptops have no camera to point at a card: just "Choose from photos" there. */
+@media (hover: hover) and (pointer: fine) { .take-photo { display: none; } }
 .drop.has { border-style: solid; border-color: var(--plum); }
 .thumbs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .thumbs img { width: 84px; height: 64px; object-fit: cover; border-radius: 6px; transform: rotate(-3deg); box-shadow: 0 2px 6px #0002; }

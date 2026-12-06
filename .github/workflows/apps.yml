@@ -1,14 +1,14 @@
 name: Phone apps
 
 # Proves the iPhone/iPad and Android apps still build on every pull request.
-# On main (and when run by hand) the iOS app is also signed and uploaded to TestFlight with
-# Ken's personal Apple account (App Store Connect API key secrets, see docs/app-stores.md).
-# Android is built unsigned until Google Play is set up. The debug APK is kept as a download.
+# Uploads only happen when the workflow is run by hand (Actions > Phone apps > Run workflow),
+# never on a merge to main: Ken asks first, so a new build doesn't spend Actions minutes on every change.
+# Then the iOS app is signed and uploaded to TestFlight with Ken's personal Apple account
+# (App Store Connect API key secrets, see docs/app-stores.md), and the Android app is signed with
+# the Play upload key and, once PLAY_SERVICE_ACCOUNT_JSON is set, sent to the internal testing track.
+# The signed .aab is always kept as a download (needed by hand for the very first Play upload).
 on:
   pull_request:
-    paths-ignore: ["landing/**", "supabase/**", "docs/**", "**.md"]
-  push:
-    branches: [main]
     paths-ignore: ["landing/**", "supabase/**", "docs/**", "**.md"]
   workflow_dispatch:
 
@@ -53,7 +53,7 @@ jobs:
 
   testflight:
     name: iOS upload to TestFlight
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 60
     env:
@@ -162,3 +162,95 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/bundle/release/*.aab
           retention-days: 14
+
+  play:
+    name: Android upload to Google Play (internal testing)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check the Play secrets
+        id: secrets
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD are not set yet, so no signed Android build (see docs/app-stores.md)."
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$PLAY_JSON" ]; then echo "upload=true" >> "$GITHUB_OUTPUT"; else echo "upload=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.sign == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.sign == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: steps.secrets.outputs.sign == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.secrets.outputs.sign == 'true'
+      - name: Build the web app and copy it into Android
+        if: steps.secrets.outputs.sign == 'true'
+        run: npm ci && npm run build:native && npx cap sync android
+      - name: Build the signed release bundle
+        if: steps.secrets.outputs.sign == 'true'
+        working-directory: android
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          ./gradlew --no-daemon bundleRelease -PversionCode=${{ github.run_number }}
+          rm -f "$ANDROID_KEYSTORE_FILE"
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" > /dev/null || { echo "::error::The bundle is not signed"; exit 1; }
+          echo "Signed Android bundle, version 1.0 (${{ github.run_number }})." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.sign == 'true'
+        with:
+          name: omas-cookbook-play-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/mapping/release/mapping.txt
+          retention-days: 30
+      # Google only accepts API uploads after the first bundle was uploaded by hand in Play Console.
+      # While the app is still a draft (never reviewed), Play only takes draft releases, so the
+      # first try rolls out straight to testers and the fallback leaves a draft to roll out in the console.
+      - name: Upload to the internal testing track
+        id: upload
+        if: steps.secrets.outputs.sign == 'true' && steps.secrets.outputs.upload == 'true'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.omascookbook
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
+          track: internal
+          status: completed
+      - name: Upload as a draft instead (app not yet reviewed)
+        if: steps.upload.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.omascookbook
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
+          track: internal
+          status: draft
+      - name: Summary
+        if: steps.secrets.outputs.sign == 'true'
+        run: |
+          if [ "${{ steps.secrets.outputs.upload }}" != "true" ]; then
+            echo "Not uploaded: PLAY_SERVICE_ACCOUNT_JSON is not set. Download the .aab above and upload it in Play Console → Test and release → Internal testing." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.upload.outcome }}" = "success" ]; then
+            echo "Uploaded to Play internal testing and rolled out to testers." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Uploaded to Play internal testing as a draft: roll it out in Play Console → Internal testing." >> "$GITHUB_STEP_SUMMARY"
+          fi
