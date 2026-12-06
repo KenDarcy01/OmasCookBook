@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Ingredients } from "@/components/Ingredients";
 import { AiPicture } from "@/components/AiPicture";
+import { CookMode } from "@/components/CookMode";
 import { RecipeImage } from "@/components/RecipeImage";
-import { canChange, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
+import { canChange, deleteRecipe, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
+import { shareRecipe } from "@/lib/share";
 import { formatMinutes, type Recipe } from "@/lib/recipe";
 
 /** A clear way back to the list. The native apps have no browser back button, so this is the only way out. */
@@ -30,9 +32,14 @@ function BackButton() {
 }
 
 export function RecipeView() {
-  const slug = useSearchParams().get("slug") ?? "";
+  const params = useSearchParams();
+  const slug = params.get("slug") ?? "";
+  const isNew = params.get("new") === "1";
+  const router = useRouter();
   const editor = useEditor();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
+  // Demo (App Review) admins only get the editing buttons on recipes they added.
+  const isEditor = recipe ? canChange(editor, recipe) : false;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -85,6 +92,55 @@ export function RecipeView() {
     );
     return () => { alive = false; };
   }, [slug, attempt]);
+  // A recipe the AI just wrote and saved: make its picture straight away and put it on the recipe.
+  const [justSaved, setJustSaved] = useState(isNew);
+  const [autoPic, setAutoPic] = useState<"busy" | "failed" | null>(null);
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!isNew || !isEditor || !recipe || recipe.photo_path || autoStarted.current) return;
+    autoStarted.current = true;
+    // Drop "new" from the address so a reload doesn't make another picture.
+    router.replace(`/recipe/?slug=${encodeURIComponent(recipe.slug)}`);
+    setAutoPic("busy");
+    makePicture(recipe)
+      .then(async (path) => {
+        await setRecipePhoto(recipe.slug, path);
+        setRecipe((r) => (r ? { ...r, photo_path: path } : r));
+        setAutoPic(null);
+      })
+      .catch(() => setAutoPic("failed"));
+  }, [isNew, isEditor, recipe, router]);
+
+  const [cooking, setCooking] = useState(false);
+
+  // Share the recipe's link; on a laptop with no share sheet, the link is copied.
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  async function share(r: Recipe) {
+    try {
+      const how = await shareRecipe(r);
+      if (how === "copied") setShareNote("Link copied. Paste it into a message or email.");
+    } catch {
+      setShareNote("Couldn't share from here. Copy the address from the browser instead.");
+    }
+    setTimeout(() => setShareNote(null), 4000);
+  }
+
+  // Delete, for admins, with a second tap to be sure.
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  async function remove(r: Recipe) {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteRecipe(r.slug);
+      router.replace("/recipes/");
+    } catch (e) {
+      setDeleteError(friendlyError(e));
+      setDeleting(false);
+    }
+  }
+
   useEffect(() => {
     if (recipe) document.title = `${recipe.title} · Oma's Cookbook`;
   }, [recipe]);
@@ -110,10 +166,10 @@ export function RecipeView() {
       </div>
     );
   }
-  const isEditor = canChange(editor, recipe);
 
   return (
     <article>
+      {cooking && <CookMode recipe={recipe} onClose={() => setCooking(false)} />}
       {loadError && (
         <div className="wrap" style={{ paddingTop: 12 }}>
           <div className="error notice" role="alert"><span>{loadError} Showing the copy saved on this device.</span>{retry}</div>
@@ -133,8 +189,11 @@ export function RecipeView() {
               {recipe.published === false && <p className="muted" style={{ margin: "6px 0 0", fontWeight: 600 }}>Hidden draft: only admins can see this recipe.</p>}
               {recipe.ai_generated && <p style={{ margin: "8px 0 0" }}><span className="ai">✦ Recipe written by AI</span></p>}
             </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {recipe.steps.length > 0 && <button type="button" className="btn small" onClick={() => setCooking(true)}>▶ Start cooking</button>}
+              <button type="button" className="btn alt small" onClick={() => share(recipe)}>Share</button>
             {isEditor && (
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <>
                 <Link href={`/recipe/edit/?slug=${encodeURIComponent(recipe.slug)}`} className="btn alt small">
                   ✎ Edit recipe
                 </Link>
@@ -144,9 +203,34 @@ export function RecipeView() {
                 <Link href={`/recipe/photo/?slug=${encodeURIComponent(recipe.slug)}`} className="btn alt small">
                   {recipe.photo_path ? "Use my own photo" : "Add my own photo"}
                 </Link>
-              </div>
+                <button type="button" className="btn alt small" disabled={deleting} onClick={() => setConfirmDelete(true)}>Delete</button>
+              </>
             )}
+            </div>
           </div>
+          {shareNote && <p className="r-banner" role="status">{shareNote}</p>}
+          {isEditor && confirmDelete && (
+            <div className="error notice" role="alert" style={{ margin: "12px 0" }}>
+              <span>Delete &ldquo;{recipe.title}&rdquo; for everyone? This can&apos;t be undone.</span>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button type="button" className="btn small" disabled={deleting} onClick={() => remove(recipe)}>
+                  {deleting ? <><span className="spinner" /> Deleting…</> : "Yes, delete it"}
+                </button>
+                <button type="button" className="btn alt small" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep it</button>
+              </div>
+            </div>
+          )}
+          {deleteError && <div className="error" role="alert">{deleteError}</div>}
+          {isEditor && justSaved && (
+            <div className="r-banner" role="status">
+              <span>
+                ✓ Saved to the cookbook.{" "}
+                {autoPic === "busy" ? <><span className="spinner" /> Making a picture of the dish…</> : autoPic === "failed" ? "The picture didn't work; tap New picture to try again." : null}
+                {" "}Tap Edit recipe to change anything, or Delete if it&apos;s not right.
+              </span>
+              <button type="button" className="btn alt small" onClick={() => setJustSaved(false)}>OK</button>
+            </div>
+          )}
           {isEditor && picOpen && (
             <div style={{ maxWidth: 560, margin: "16px 0" }}>
               <AiPicture url={photoUrl(candidate)} busy={picBusy} error={picError} onRetry={(wish) => paint(recipe, wish)}>

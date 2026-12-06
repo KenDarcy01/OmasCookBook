@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AiPicture } from "@/components/AiPicture";
-import { HoldToTalk } from "@/components/HoldToTalk";
-import { askForRecipe, type AskQuestion, createRecipe, cropDishPhoto, makePicture, photoUrl, shrinkImage, tidyRecipe, uploadImage } from "@/lib/data";
+import { AskForRecipe } from "@/components/AskForRecipe";
+import { createRecipe, cropDishPhoto, makePicture, photoUrl, shrinkImage, tidyRecipe, uploadImage } from "@/lib/data";
 import { RecipeFields } from "@/components/RecipeFields";
 import type { RecipeDraft } from "@/lib/recipe";
 import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
@@ -15,15 +15,12 @@ type Meta = { original_text: string | null; card_image_path: string | null; ai_g
 type Wip = { text: string; draft: RecipeDraft | null; picture: string | null; meta: Meta };
 const NO_META: Meta = { original_text: null, card_image_path: null, ai_generated: false };
 
-/** Questions the recipe helper wants answered before it writes a new recipe. */
-type Asking = { request: string; photo: Blob | null; questions: AskQuestion[]; answers: string[] };
-
 /** The three ways in. Each one is a different job, so the page only shows the one picked. */
 type Mode = "card" | "ask" | "dish";
 const MODES: { id: Mode; icon: string; title: string; blurb: string }[] = [
   { id: "card", icon: "📖", title: "Oma's own recipe", blurb: "Photograph a recipe card or page, or type it in. I'll tidy it up." },
-  { id: "ask", icon: "🎙", title: "Ask for a recipe", blurb: "Say what you're making and I'll write a new recipe for it." },
-  { id: "dish", icon: "🍽", title: "Copy a dish", blurb: "Snap a dish you're enjoying and I'll work out how to make it." },
+  { id: "ask", icon: "🎙", title: "Ask for a recipe", blurb: "Say what you're making and I'll write a new recipe and save it." },
+  { id: "dish", icon: "🍽", title: "Copy a dish", blurb: "Snap a dish you're enjoying and I'll work out the recipe and save it." },
 ];
 
 export function AddRecipe() {
@@ -33,24 +30,6 @@ export function AddRecipe() {
   const [previews, setPreviews] = useState<string[]>([]);
 
   const [mode, setMode] = useState<Mode | null>(null);
-  // Asking the AI for a brand-new recipe: hold the mic and say "I'm making…", or type it.
-  const [askText, setAskText] = useState("");
-  const [asking, setAsking] = useState<Asking | null>(null);
-  const [askBusy, setAskBusy] = useState(false);
-  // A photo of a dish to work out the recipe for (e.g. something lovely in a restaurant).
-  const [askPhoto, setAskPhoto] = useState<{ blob: Blob; url: string } | null>(null);
-  useEffect(() => () => { if (askPhoto) URL.revokeObjectURL(askPhoto.url); }, [askPhoto]);
-  async function pickAskPhoto(files: FileList | null) {
-    const f = files?.[0];
-    if (!f) return;
-    try {
-      const blob = await shrinkImage(f, 1280);
-      setAskPhoto({ blob, url: URL.createObjectURL(blob) });
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }
-
   const [busy, setBusy] = useState<"tidy" | "save" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<RecipeDraft | null>(null);
@@ -94,7 +73,7 @@ export function AddRecipe() {
         setDraft(wip.draft);
         setPicture(wip.picture);
         setMeta(wip.meta);
-        setMode(wip.meta?.ai_generated ? "ask" : "card");
+        setMode("card");
       }
     } catch { /* nothing saved */ }
     setRestored(true);
@@ -116,9 +95,6 @@ export function AddRecipe() {
     setCards([]);
     setDish(null);
     setMeta(NO_META);
-    setAsking(null);
-    setAskText("");
-    setAskPhoto(null);
   }
   useEffect(() => {
     const urls = cards.map((f) => URL.createObjectURL(f));
@@ -134,41 +110,7 @@ export function AddRecipe() {
     setMeta((m) => ({ ...m, card_image_path: null }));
   }
 
-  /** Send a request (and any answers) to the recipe helper. It asks questions first, or returns a draft. */
-  async function ask(request: string, photo: Blob | null, answers: string[] = [], questions: AskQuestion[] = [], final = false) {
-    const req = request.trim();
-    if (!req && !photo) return;
-    if (draft && !asking && !window.confirm("Replace the recipe you're working on with a new one?")) return;
-    setAskBusy(true);
-    setError(null);
-    try {
-      const qa = questions.map((q, i) => ({ question: q.question, answer: answers[i] ?? "" }));
-      const result = await askForRecipe(req, qa, final, photo);
-      if ("questions" in result) {
-        setAsking({ request: req, photo, questions: result.questions, answers: result.questions.map(() => "") });
-        return;
-      }
-      const asked = [photo ? `Worked out from a photo of the dish${req ? `: ${req}` : ""}` : `Asked for: ${req}`, ...qa.filter((x) => x.answer.trim()).map((x) => `${x.question} ${x.answer.trim()}`)].join("\n");
-      setAsking(null);
-      setAskText("");
-      setAskPhoto(null);
-      setDish(null);
-      setDraft(result.draft);
-      setMeta({ original_text: asked, card_image_path: null, ai_generated: true });
-      setPicture(null);
-      setPhotoChoice("picture");
-      void paint(result.draft);
-      // On a phone the draft is below the fold, so bring it into view.
-      setTimeout(() => document.getElementById("draft-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setAskBusy(false);
-    }
-  }
-
   async function tidy() {
-    if (draft && meta.ai_generated && !window.confirm("Replace the recipe you're working on with this one?")) return;
     setBusy("tidy");
     setError(null);
     try {
@@ -215,7 +157,7 @@ export function AddRecipe() {
   const willHavePhoto = (photoChoice === "picture" && Boolean(picture)) || (photoChoice === "card" && Boolean(dish));
 
   return (
-    <div className="add">
+    <div className={`add${mode === "ask" || mode === "dish" ? " single" : ""}`}>
       <section className="panel" aria-labelledby="in-h">
         <h1 id="in-h" style={{ fontSize: 30 }}>Add a recipe</h1>
 
@@ -227,8 +169,8 @@ export function AddRecipe() {
               role="radio"
               aria-checked={mode === m.id}
               className={`mode${mode === m.id ? " on" : ""}`}
-              disabled={askBusy || busy !== null}
-              onClick={() => { setMode(m.id); setError(null); if (asking) setAsking(null); }}
+              disabled={busy !== null}
+              onClick={() => { setMode(m.id); setError(null); }}
             >
               <span className="mode-icon" aria-hidden>{m.icon}</span>
               <b>{m.title}</b>
@@ -290,107 +232,10 @@ export function AddRecipe() {
           </>
         )}
 
-        {(mode === "ask" || mode === "dish") && asking && (
-          <div className="ask" aria-labelledby="qs-h">
-            <h2 id="qs-h">A few quick questions first</h2>
-            <p className="small" style={{ margin: 0 }}>
-              {asking.request ? <>You asked for: <i>{asking.request}</i>. </> : null}
-              Tap an answer, type your own, or hold the mic. Leave any you don&apos;t mind about and I&apos;ll decide.
-            </p>
-            {asking.questions.map((q, i) => {
-              const setAnswer = (v: string) => setAsking((a) => a && { ...a, answers: a.answers.map((x, j) => (j === i ? v : x)) });
-              return (
-                <div className="ask-q" key={i} role="group" aria-labelledby={`ask-q-${i}`}>
-                  <b id={`ask-q-${i}`}>{i + 1}. {q.question}</b>
-                  {q.options.length > 0 && (
-                    <div className="chips">
-                      {q.options.map((o) => (
-                        <button key={o} type="button" className={`pill${asking.answers[i] === o ? " on" : ""}`} aria-pressed={asking.answers[i] === o}
-                          onClick={() => setAnswer(asking.answers[i] === o ? "" : o)}>{o}</button>
-                      ))}
-                    </div>
-                  )}
-                  <div className="ask-row">
-                    <input type="text" aria-label={`Your own answer to: ${q.question}`} value={q.options.includes(asking.answers[i]) ? "" : asking.answers[i]}
-                      placeholder="Or your own answer" onChange={(e) => setAnswer(e.target.value)} />
-                    <HoldToTalk label="Hold to answer" showHeard={false} disabled={askBusy} onDone={(said) => setAnswer(said)} />
-                  </div>
-                </div>
-              );
-            })}
-            <div className="ask-row">
-              <button type="button" className="btn" disabled={askBusy} onClick={() => ask(asking.request, asking.photo, asking.answers, asking.questions, true)}>
-                {askBusy ? <><span className="spinner" /> Writing your recipe…</> : "✦ Write the recipe"}
-              </button>
-              <button type="button" className="btn alt small" disabled={askBusy} onClick={() => setAsking(null)}>Back</button>
-            </div>
-          </div>
-        )}
+        {mode === "ask" && <AskForRecipe kind="ask" />}
+        {mode === "dish" && <AskForRecipe kind="dish" />}
 
-        {mode === "ask" && !asking && (
-          <div className="ask">
-            <h2>What are you making?</h2>
-            <p className="small" style={{ margin: 0 }}>
-              Hold the button down and say it, like &ldquo;I&apos;m making a beef stew for six&rdquo;. Let go when you&apos;re done and I&apos;ll get going.
-              If I need to know more, I&apos;ll ask before I write anything.
-            </p>
-            {askBusy ? (
-              <p role="status" style={{ margin: 0 }}><span className="spinner" /> Thinking about <i>{askText}</i>…</p>
-            ) : (
-              <HoldToTalk big label="Hold to ask" disabled={busy !== null} onDone={(said) => { setAskText(said); void ask(said, null); }} />
-            )}
-            <div className="ask-row">
-              <input type="text" aria-label="Or type what you're making" value={askText} placeholder="Or type it: I'm making…"
-                onChange={(e) => setAskText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void ask(askText, null); } }} />
-              <button type="button" className="btn alt small" disabled={!askText.trim() || askBusy || busy !== null} onClick={() => ask(askText, null)}>Ask</button>
-            </div>
-          </div>
-        )}
-
-        {mode === "dish" && !asking && (
-          <div className="ask">
-            <h2>Which dish?</h2>
-            {askPhoto ? (
-              <div className="ask-row" style={{ alignItems: "start" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={askPhoto.url} alt="Your photo of the dish" style={{ width: 110, height: 110, objectFit: "cover", borderRadius: 12 }} />
-                <div style={{ display: "grid", gap: 6, flex: "1 1 180px" }}>
-                  <span className="small">Anything I can&apos;t see? Hold the mic or type it, like &ldquo;it had a whiskey cream sauce&rdquo;. Or just tap Work out the recipe.</span>
-                  <button type="button" className="btn alt small" style={{ justifySelf: "start" }} disabled={askBusy} onClick={() => setAskPhoto(null)}>Use a different photo</button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <p className="small" style={{ margin: 0 }}>Take a photo of the plate in front of you, or pick one you took earlier. This is for food, not recipe cards.</p>
-                <div className="photo-btns">
-                  <label className="btn take-photo">
-                    <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pickAskPhoto(e.target.files); e.target.value = ""; }} />
-                    📷 Take a photo
-                  </label>
-                  <label className="btn alt">
-                    <input type="file" accept="image/*" hidden onChange={(e) => { void pickAskPhoto(e.target.files); e.target.value = ""; }} />
-                    🖼 Choose from photos
-                  </label>
-                </div>
-              </>
-            )}
-            {askPhoto && (
-              <>
-                <div className="ask-row">
-                  <input type="text" aria-label="Anything to add about the dish" value={askText} placeholder="Anything to add? (optional)"
-                    onChange={(e) => setAskText(e.target.value)} />
-                  <HoldToTalk label="Hold to tell me" showHeard={false} disabled={askBusy} onDone={(said) => setAskText((t) => (t ? t.trimEnd() + " " : "") + said)} />
-                </div>
-                <button type="button" className="btn" disabled={askBusy || busy !== null} onClick={() => ask(askText, askPhoto.blob)}>
-                  {askBusy ? <><span className="spinner" /> Looking at your dish…</> : "✦ Work out the recipe"}
-                </button>
-              </>
-            )}
-          </div>
-        )}
-
-        {error && <div className="error" role="alert">{error}</div>}
+        {mode === "card" && error && <div className="error" role="alert">{error}</div>}
         {mode === "card" && text.trim() && !draft && busy === null && (
           <button type="button" className="btn alt small" style={{ justifySelf: "start" }} onClick={() => { if (window.confirm("Clear this recipe and start again?")) startOver(); }}>
             Start over
@@ -398,16 +243,14 @@ export function AddRecipe() {
         )}
       </section>
 
-      <section id="draft-panel" className="panel" aria-labelledby="out-h" style={{ background: draft ? "#fff" : "var(--sand)" }}>
+      {(mode === "card" || !mode) && <section id="draft-panel" className="panel" aria-labelledby="out-h" style={{ background: draft ? "#fff" : "var(--sand)" }}>
         {!draft ? (
           <div style={{ display: "grid", gap: 10, padding: "30px 0", textAlign: "center" }}>
-            <h2 id="out-h" style={{ fontSize: 24 }}>{mode === "card" || !mode ? "Your tidy recipe appears here" : "Your new recipe appears here"}</h2>
+            <h2 id="out-h" style={{ fontSize: 24 }}>Your tidy recipe appears here</h2>
             <p className="muted" style={{ margin: 0 }}>
-              {mode === "card" || !mode
-                ? "Ingredients, steps, times and oven temperature, sorted. Ounces and gas marks are kept and converted."
-                : "As a draft first: change anything you like, then save it to the cookbook or throw it away. It's marked as written by AI."}
+              Ingredients, steps, times and oven temperature, sorted. Ounces and gas marks are kept and converted.
             </p>
-            <p className="hand" style={{ fontSize: 24, margin: "8px 0 0" }}>{mode === "card" || !mode ? "Don't worry about the layout!" : "Nothing is saved until you say so."}</p>
+            <p className="hand" style={{ fontSize: 24, margin: "8px 0 0" }}>Don&apos;t worry about the layout!</p>
           </div>
         ) : (
           <>
@@ -480,7 +323,7 @@ export function AddRecipe() {
             </div>
           </>
         )}
-      </section>
+      </section>}
     </div>
   );
 }
