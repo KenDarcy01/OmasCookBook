@@ -110,7 +110,6 @@ export function RecipeView() {
       </div>
     );
   }
-  const card = photoUrl(recipe.card_image_path);
 
   return (
     <article>
@@ -180,13 +179,6 @@ export function RecipeView() {
                   <div className="hand">{recipe.tip}</div>
                   <div className="small">Oma&apos;s tip</div>
                 </div>
-              )}
-              {card && (
-                <details style={{ marginTop: 24 }}>
-                  <summary className="small" style={{ cursor: "pointer" }}>See Oma&apos;s original card</summary>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={card} alt={`Oma's handwritten card for ${recipe.title}`} style={{ marginTop: 12, borderRadius: 8, maxHeight: 520 }} />
-                </details>
               )}
             </section>
           </div>

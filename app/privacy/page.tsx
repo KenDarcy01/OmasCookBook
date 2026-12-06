@@ -28,7 +28,7 @@ export default function Page() {
           email address and a scrambled (hashed) copy of their password. There&apos;s no public sign-up.
         </li>
         <li>
-          <b>Recipes and photos.</b> The recipes, photos of recipe cards, photos of dishes and the pictures made for them. Recipes are
+          <b>Recipes and photos.</b> The recipes, photos of dishes and the pictures made for them. Recipes are
           public: anyone with the app or the website can read them, so admins shouldn&apos;t put private details in them.
         </li>
         <li>
