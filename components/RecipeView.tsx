@@ -110,6 +110,7 @@ export function RecipeView() {
   }, [isNew, isEditor, recipe, router]);
 
   const [cooking, setCooking] = useState(false);
+  const moreRef = useRef<HTMLDetailsElement>(null);
 
   // Share the recipe's link; on a laptop with no share sheet, the link is copied.
   const [shareNote, setShareNote] = useState<string | null>(null);
@@ -186,23 +187,23 @@ export function RecipeView() {
               {recipe.subtitle && <p className="muted" style={{ margin: "6px 0 0" }}>{recipe.subtitle}</p>}
               {recipe.ai_generated && <p style={{ margin: "8px 0 0" }}><span className="ai">✦ Recipe written by AI</span></p>}
             </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {recipe.steps.length > 0 && <button type="button" className="btn small" onClick={() => setCooking(true)}>▶ Start cooking</button>}
-              <button type="button" className="btn alt small" onClick={() => share(recipe)}>Share</button>
-            {isEditor && (
-              <>
-                <Link href={`/recipe/edit/?slug=${encodeURIComponent(recipe.slug)}`} className="btn alt small">
-                  ✎ Edit recipe
-                </Link>
-                <button type="button" className="btn alt small" disabled={picBusy} onClick={() => paint(recipe)}>
-                  ✦ New picture
-                </button>
-                <Link href={`/recipe/photo/?slug=${encodeURIComponent(recipe.slug)}`} className="btn alt small">
-                  {recipe.photo_path ? "Use my own photo" : "Add my own photo"}
-                </Link>
-                <button type="button" className="btn alt small" disabled={deleting} onClick={() => setConfirmDelete(true)}>Delete</button>
-              </>
-            )}
+            <div className="r-actions">
+              {recipe.steps.length > 0 && <button type="button" className="btn cook-btn" onClick={() => setCooking(true)}>▶ Start cooking</button>}
+              <button type="button" className="btn alt small" onClick={() => share(recipe)}>↗ Share</button>
+              {isEditor && (
+                <Link href={`/recipe/edit/?slug=${encodeURIComponent(recipe.slug)}`} className="btn alt small">✎ Edit</Link>
+              )}
+              {isEditor && (
+                // The less-used admin actions sit behind "More", so the phone shows one tidy row.
+                <details className="more" ref={moreRef}>
+                  <summary className="btn alt small" aria-label="More options">⋯ More</summary>
+                  <div className="more-menu" onClick={() => moreRef.current?.removeAttribute("open")}>
+                    <button type="button" disabled={picBusy} onClick={() => paint(recipe)}>✦ New picture</button>
+                    <Link href={`/recipe/photo/?slug=${encodeURIComponent(recipe.slug)}`}>📷 {recipe.photo_path ? "Use my own photo" : "Add my own photo"}</Link>
+                    <button type="button" className="danger" disabled={deleting} onClick={() => setConfirmDelete(true)}>🗑 Delete recipe</button>
+                  </div>
+                </details>
+              )}
             </div>
           </div>
           {shareNote && <p className="r-banner" role="status">{shareNote}</p>}
@@ -222,8 +223,8 @@ export function RecipeView() {
             <div className="r-banner" role="status">
               <span>
                 ✓ Saved to the cookbook.{" "}
-                {autoPic === "busy" ? <><span className="spinner" /> Making a picture of the dish…</> : autoPic === "failed" ? "The picture didn't work; tap New picture to try again." : null}
-                {" "}Tap Edit recipe to change anything, or Delete if it&apos;s not right.
+                {autoPic === "busy" ? <><span className="spinner" /> Making a picture of the dish…</> : autoPic === "failed" ? "The picture didn't work; try More › New picture." : null}
+                {" "}Tap Edit to change anything, or More › Delete if it&apos;s not right.
               </span>
               <button type="button" className="btn alt small" onClick={() => setJustSaved(false)}>OK</button>
             </div>

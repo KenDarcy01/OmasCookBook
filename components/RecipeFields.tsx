@@ -71,7 +71,7 @@ export function RecipeFields<D extends Editable>({ draft, setDraft, aiWritten = 
         {draft.steps.map((s, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "24px 1fr auto", gap: 6, alignItems: "start" }}>
             <b style={{ paddingTop: 10 }}>{i + 1}.</b>
-            <textarea aria-label={`Step ${i + 1}`} value={s} style={{ minHeight: 64 }} onChange={(e) => set("steps", draft.steps.map((x, j) => (j === i ? e.target.value : x)))} />
+            <textarea aria-label={`Step ${i + 1}`} value={s} className="grow" style={{ minHeight: 64 }} onChange={(e) => set("steps", draft.steps.map((x, j) => (j === i ? e.target.value : x)))} />
             <button type="button" className="icon-btn" aria-label={`Remove step ${i + 1}`} onClick={() => set("steps", draft.steps.filter((_, j) => j !== i))}>×</button>
           </div>
         ))}
@@ -80,7 +80,7 @@ export function RecipeFields<D extends Editable>({ draft, setDraft, aiWritten = 
 
       <div className="field">
         <label htmlFor="d-tip">{aiWritten ? "Tip" : <>Oma&apos;s tip</>}</label>
-        <input id="d-tip" type="text" value={draft.tip ?? ""} onChange={(e) => set("tip", e.target.value || null)} className="hand" style={{ fontSize: 22 }} />
+        <textarea id="d-tip" value={draft.tip ?? ""} onChange={(e) => set("tip", e.target.value || null)} className="hand grow" style={{ fontSize: 22, minHeight: 48 }} />
       </div>
     </>
   );
