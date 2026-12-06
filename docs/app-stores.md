@@ -96,7 +96,7 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 **Privacy policy URL:** https://omascookbook.app/privacy/ (contact privacy@omascookbook.app)
 **Copyright:** 2026 Ken Darcy (App Store Connect adds the ©; use the developer name shown on the account)
 
-**Screenshots:** `docs/screenshots/` (taken from the real app by the **App Store screenshots** workflow; re-run it from Actions after big design changes).
+**Screenshots:** `docs/screenshots/` (taken from the real app by the **App Store screenshots** workflow; re-run it from Actions after big design changes). Last taken 6 Dec 2026, after the voice, Copy a dish, cook mode and phone layout changes. The workflow commits as github-actions, whose commits don't start the PR checks, so push any later commit (or merge main) to get the checks to run.
 - `6.9-inch/` (1320 × 2868) and `6.5-inch/` (1284 × 2778): iPhone. App Store Connect only needs the 6.9" set; it scales it down for smaller iPhones.
 - `ipad-13-inch/` (2064 × 2752): needed because the app also runs on iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
 - Order: 1 home, 2 a recipe, 3 cook mode, 4 asking for a recipe by voice (admin), 5 the three ways to add a recipe (admin).
