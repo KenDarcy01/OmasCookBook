@@ -35,7 +35,7 @@ To work on the apps on a Mac: `npm ci && npm run cap:ios && npx cap open ios` (N
    - `APP_STORE_CONNECT_ISSUER_ID`: the Issuer ID shown above the keys list
    - `APP_STORE_CONNECT_KEY_P8`: the whole text of the `.p8` file
 
-Done 3 Dec 2026. With those, the **iOS upload to TestFlight** job in the Phone apps workflow signs with Xcode's cloud-managed certificates (no certificate files, no fastlane match repo) and uploads a new build on every push to `main` that touches the app, or when the workflow is run by hand (Actions → Phone apps → Run workflow). The build number is the workflow run number.
+Done 3 Dec 2026. With those, the **iOS upload to TestFlight** job in the Phone apps workflow signs with Xcode's cloud-managed certificates (no certificate files, no fastlane match repo) and uploads a new build only when the workflow is run by hand (Actions → Phone apps → Run workflow), after asking Ken; merges to `main` no longer upload. The build number is the workflow run number.
 5. In App Store Connect → TestFlight, add yourself (and Oma) to an **Internal Testing** group, then install the TestFlight app on the phone to get each new build.
 
 **Must do before April 2027:** Apple will only accept uploads built with the iOS 27 SDK (Xcode 27), warning ITMS-90725.
@@ -59,7 +59,7 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 4. For automatic uploads: in Google Cloud Console (same Google account), create a project, enable the **Google Play Android Developer API**, create a service account and a JSON key for it.
    In Play Console → Users and permissions → Invite new users, invite the service account's email with access to Oma's Cookbook and the permission **Release apps to testing tracks**.
    Save the whole JSON file as the secret `PLAY_SERVICE_ACCOUNT_JSON`.
-   From then on every push to `main` that touches the app uploads a new build to internal testing (as a draft to roll out by hand while the app has never been reviewed).
+   From then on each run by hand (Actions → Phone apps → Run workflow, after asking Ken) uploads a new build to internal testing (as a draft to roll out by hand while the app has never been reviewed).
 5. **Production on a new personal account:** Google requires a closed test with at least 12 testers opted in for 14 days in a row before production access can be requested.
 
 ### Supabase
