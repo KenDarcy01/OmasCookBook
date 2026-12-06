@@ -135,7 +135,8 @@ export function AddRecipe() {
     rec.onend = () => setListening(false);
     rec.onerror = (e) => {
       setListening(false);
-      if (e.error === "not-allowed") setError("The microphone is blocked. Allow it in the browser to speak a recipe.");
+      if (e.error === "not-allowed") setError("The microphone is turned off for Oma's Cookbook. Allow it in your phone or browser settings to speak a recipe.");
+      else if (e.error === "service-not-allowed") setError("Speaking a recipe isn't available here. Type it or snap a photo of the card instead.");
     };
     recRef.current = rec;
     rec.start();
@@ -150,13 +151,9 @@ export function AddRecipe() {
       const { draft: result, dishPhoto } = await tidyRecipe(text, small);
       const found = dishPhoto && small[dishPhoto.card] ? await cropDishPhoto(small[dishPhoto.card], dishPhoto).catch(() => null) : null;
       setDish(found ? { blob: found, url: URL.createObjectURL(found) } : null);
-      // Keep the first card photo as a keepsake on the recipe.
-      let card_image_path: string | null = meta.card_image_path;
-      if (small.length && !card_image_path) {
-        card_image_path = await uploadImage("cards", small[0]).catch(() => null);
-      }
+      // The card photo is only used for the tidy-up; it isn't stored on the recipe.
       setDraft(result);
-      setMeta({ original_text: text.trim() || null, card_image_path });
+      setMeta({ original_text: text.trim() || null, card_image_path: null });
       setPicture(null);
       setPhotoChoice("picture");
       void paint(result);
