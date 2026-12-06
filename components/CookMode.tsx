@@ -55,7 +55,7 @@ export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => v
         <button type="button" className="btn alt small" onClick={onClose}>✕ Close</button>
         <b className="cook-title">{recipe.title}</b>
         <button type="button" className="btn alt small" aria-expanded={showIng} onClick={() => setShowIng((v) => !v)}>
-          {showIng ? "Hide ingredients" : "Ingredients"}
+          {showIng ? "Hide" : "Ingredients"}
         </button>
       </div>
 
@@ -88,9 +88,14 @@ export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => v
 
       <div className="cook-nav">
         <button type="button" className="btn alt" disabled={i < 0} onClick={() => { setShowIng(false); setI((n) => Math.max(n - 1, -1)); }}>‹ Back</button>
-        <div className="cook-dots" aria-hidden>
-          {steps.map((_, k) => <span key={k} className={k === i ? "on" : k < i ? "past" : ""} />)}
-        </div>
+        {steps.length <= 8 ? (
+          <div className="cook-dots" aria-hidden>
+            {steps.map((_, k) => <span key={k} className={k === i ? "on" : k < i ? "past" : ""} />)}
+          </div>
+        ) : (
+          // Lots of steps: a plain "3 of 17" fits better than a row of dots.
+          <span className="cook-progress" aria-hidden>{i >= 0 && i <= last ? `${i + 1} of ${steps.length}` : ""}</span>
+        )}
         {done ? (
           <button type="button" className="btn" onClick={onClose}>Finish</button>
         ) : (
