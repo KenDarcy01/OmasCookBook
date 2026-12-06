@@ -98,7 +98,7 @@ export function EditRecipe() {
         <Link href={back} className="btn alt small">Cancel</Link>
       </div>
 
-      <RecipeFields draft={draft} setDraft={setDraft} />
+      <RecipeFields draft={draft} setDraft={setDraft} aiWritten={Boolean(draft.ai_generated)} />
 
       {error && <div className="error" role="alert">{error}</div>}
       <button type="button" className="btn" onClick={save} disabled={busy !== null || !draft.title.trim()}>

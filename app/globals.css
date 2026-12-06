@@ -187,3 +187,36 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.55; }
   .ing-edit { grid-template-columns: 1fr 1fr auto; }
   .ing-edit > :first-child { grid-column: 1 / -1; }
 }
+
+/* hold-to-talk microphone */
+.ptt-wrap { display: grid; gap: 6px; justify-items: start; }
+.ptt { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.ptt.on { background: var(--butter); color: var(--ink); box-shadow: 0 0 0 6px color-mix(in srgb, var(--butter) 35%, transparent); }
+.ptt-dot { width: 10px; height: 10px; border-radius: 50%; background: #c0392b; animation: ptt-pulse 1s ease-in-out infinite; }
+@keyframes ptt-pulse { 50% { opacity: .3; } }
+.ptt-heard { margin: 0; font-size: 16px; font-style: italic; color: var(--ink); }
+.ptt-hint { margin: 0; }
+.ask { background: var(--plum-soft); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h2 { font-size: 20px; margin: 0; }
+.ask-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ask-row input { flex: 1 1 220px; min-height: 44px; }
+.ask-q { display: grid; gap: 6px; }
+.ask-q label { font-weight: 600; font-size: 15px; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mode { display: grid; gap: 4px; align-content: start; justify-items: start; text-align: left; padding: 12px; border-radius: 14px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; font: inherit; min-height: 48px; }
+.mode b { font-size: 16px; }
+.mode .mode-icon { font-size: 24px; line-height: 1; }
+.mode .mode-blurb { font-size: 13px; color: var(--muted, #6b5f66); }
+.mode.on { border-color: var(--plum); background: var(--plum-soft); }
+.mode:disabled { opacity: .6; cursor: progress; }
+@media (max-width: 640px) {
+  .modes { grid-template-columns: 1fr; }
+  .mode { grid-template-columns: auto 1fr; column-gap: 10px; }
+  .mode .mode-icon { grid-row: span 2; align-self: center; }
+  .modes.picked { grid-template-columns: repeat(3, 1fr); }
+  .modes.picked .mode { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 8px 4px; }
+  .modes.picked .mode .mode-icon { grid-row: auto; }
+  .modes.picked .mode b { font-size: 13px; }
+  .modes.picked .mode .mode-blurb { display: none; }
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
