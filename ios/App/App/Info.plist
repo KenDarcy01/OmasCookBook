@@ -23,9 +23,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>So you can speak a recipe out loud instead of typing it.</string>
+	<string>Admins can hold the microphone button to ask for a recipe or say one out loud instead of typing it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Turns the recipe you speak into text.</string>
+	<string>Turns what you say into text with Apple's speech recognition, so the recipe helper can read it.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos of recipe cards and finished dishes to add to the cookbook.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -67,6 +67,14 @@ for (const s of SIZES) {
   await settle(page);
   await page.screenshot({ path: `${dir}/4-ingredients.png` });
 
+  const cook = page.getByRole("button", { name: /start cooking/i });
+  if (await cook.count()) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await cook.first().click();
+    await settle(page);
+    await page.screenshot({ path: `${dir}/5-cook-mode.png` });
+  }
+
   // Admin view: fake session + the two editor checks, in this browser only.
   const { user, session } = fakeSession();
   const admin = await browser.newContext(options);
@@ -78,12 +86,12 @@ for (const s of SIZES) {
   await ap.route("**/auth/v1/token*", (r) => r.fulfill({ json: session }));
   await ap.goto(`${BASE}/add/`);
   await settle(ap);
-  const box = ap.locator("textarea").first();
+  const box = ap.locator("textarea:visible").first();
   if (await box.count()) {
     await box.fill("Apple tart\n\n8oz plain flour, 4oz butter, pinch of salt, a little cold water.\n\n2 large Bramley apples, peeled and sliced, 3oz sugar, a few cloves.\n\nRub the butter into the flour, bind with the water and rest it. Line a plate, fill with the apples and sugar, cover and bake in a hot oven (gas 6) about 40 mins until golden. Dust with sugar.");
   }
   await settle(ap);
-  await ap.screenshot({ path: `${dir}/5-add-recipe.png` });
+  await ap.screenshot({ path: `${dir}/6-add-recipe.png` });
   await admin.close();
   await ctx.close();
 }

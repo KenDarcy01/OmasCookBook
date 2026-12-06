@@ -4,6 +4,7 @@ import "@fontsource-variable/figtree/index.css";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
 import { Footer, TopBar } from "@/components/TopBar";
+import { AiConsent } from "@/components/AiConsent";
 import "./globals.css";
 
 // Fonts are bundled from npm (@fontsource) so builds never depend on reaching Google Fonts.
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TopBar />
         <main>{children}</main>
         <Footer />
+        <AiConsent />
       </body>
     </html>
   );

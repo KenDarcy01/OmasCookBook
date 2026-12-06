@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <div className="wrap prose">
       <h1>Privacy policy</h1>
-      <p className="muted">Last updated 2 December 2026</p>
+      <p className="muted">Last updated 6 December 2026</p>
 
       <p>
         Oma&apos;s Cookbook is a family cookbook that anyone can read. It&apos;s run by Oma&apos;s family, not a company. There are no
@@ -47,8 +47,11 @@ export default function Page() {
           <b>Supabase</b> stores the sign-ins, recipes and photos, and runs the recipe helper and picture maker.
         </li>
         <li>
-          <b>Anthropic</b> provides the AI that tidies up recipes. When you tap &ldquo;Tidy it up&rdquo;, what you typed or said and any photos of the
-          recipe card are sent to this AI. It also reads a recipe to describe the finished dish for the picture maker.
+          <b>Anthropic</b> provides the AI recipe helper. When an admin taps &ldquo;Tidy it up&rdquo; or asks the helper for a recipe, what they
+          typed or said, their answers to its questions, and any photo they give it (a recipe card, or a dish they want to recreate) are sent
+          to this AI. It also reads a recipe to describe the finished dish for the picture maker. Recipes the helper writes from scratch are
+          marked &ldquo;Recipe written by AI&rdquo;. The app asks each admin before the AI helpers are first used, and they can turn them off
+          under <Link href="/account/">Account</Link>. Names, email addresses and account details are never sent.
         </li>
         <li>
           <b>Google (Gemini)</b> paints the picture of the finished dish from that description. Only the description is sent to Google, not
@@ -62,13 +65,18 @@ export default function Page() {
           processed on your device and isn&apos;t sent to IMG.LY.
         </li>
         <li>
-          <b>Speaking a recipe</b> uses your browser&apos;s or phone&apos;s own dictation, which may send the audio to Apple or Google to turn
+          <b>Speaking to the app</b> (holding the microphone button) uses your browser&apos;s or phone&apos;s own speech recognition, which may send the audio to Apple or Google to turn
           it into text, under their privacy terms.
         </li>
       </ul>
       <p>
         These services handle the data only to provide their service to us, under their own terms for business customers. We don&apos;t use
         your data to train AI models.
+      </p>
+
+      <h2>Sharing a recipe</h2>
+      <p>
+        The Share button hands the recipe&apos;s title and link to your phone&apos;s own share sheet. We don&apos;t see who you share it with.
       </p>
 
       <h2>Deleting your data</h2>

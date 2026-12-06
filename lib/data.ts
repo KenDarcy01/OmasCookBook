@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Recipe, RecipeDraft } from "./recipe";
 import { slugify } from "./recipe";
 import { SAMPLE_RECIPES } from "./samples";
+import { requireAiConsent } from "./aiConsent";
 
 /**
  * Everything runs in the browser (the site is static on GitHub Pages):
@@ -288,6 +289,7 @@ async function toBase64(blob: Blob): Promise<string> {
  * When a card has a photo of the finished dish on it, dishPhoto says where.
  */
 export async function tidyRecipe(text: string, cards: Blob[]): Promise<{ draft: RecipeDraft; dishPhoto: DishPhoto | null }> {
+  await requireAiConsent();
   const images = await Promise.all(cards.map(async (c) => ({ media_type: "image/jpeg", data: await toBase64(c) })));
   const { data, error } = await supabase().functions.invoke("oma-tidy", { body: { text, images } });
   if (error) {
@@ -316,6 +318,7 @@ export async function askForRecipe(
   final = false,
   dishPhoto: Blob | null = null,
 ): Promise<{ questions: AskQuestion[] } | { draft: RecipeDraft }> {
+  await requireAiConsent();
   const image = dishPhoto ? { media_type: "image/jpeg", data: await toBase64(dishPhoto) } : null;
   const { data, error } = await supabase().functions.invoke("oma-tidy", { body: { mode: "ask", request, image, answers, final } });
   if (error) {
@@ -338,6 +341,7 @@ export type PictureRecipe = Pick<RecipeDraft, "title" | "subtitle" | "category" 
  * `wish` is Oma's optional note on how it should look, e.g. "on the blue willow plate".
  */
 export async function makePicture(recipe: PictureRecipe, wish?: string): Promise<string> {
+  await requireAiConsent();
   const body = {
     title: recipe.title.trim() || "Oma's dish",
     subtitle: recipe.subtitle,

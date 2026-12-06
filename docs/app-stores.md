@@ -95,7 +95,7 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 **Screenshots:** `docs/screenshots/` (taken from the real app by the **App Store screenshots** workflow; re-run it from Actions after big design changes).
 - `6.9-inch/` (1320 × 2868) and `6.5-inch/` (1284 × 2778): iPhone. App Store Connect only needs the 6.9" set; it scales it down for smaller iPhones.
 - `ipad-13-inch/` (2064 × 2752): needed because the app also runs on iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
-- Order: 1 home, 2 recipe list, 3 a recipe, 4 ingredients and method, 5 adding a recipe (admin).
+- Order: 1 home, 2 recipe list, 3 a recipe, 4 ingredients and method, 5 cook mode, 6 adding a recipe (admin).
 - Google Play: use the 6.9" set (any 9:16-ish phone screenshots of 320 to 3840 px work; at least 2).
 
 ## App Review (Apple) and App access (Google Play)
@@ -116,7 +116,9 @@ The app has a sign-in, but only for family admins, so reviewers get a demo admin
 >
 > The demo account is a real admin account with one safety limit: recipes it adds are saved as hidden drafts that the public never sees, and it can only edit or delete the recipes it added, not the family's own recipes.
 >
-> To try adding a recipe: tap "+ Add", type a recipe any way you like (or take a photo of a handwritten recipe card), then tap "Tidy it up". The app sends the text or photo to Anthropic (Claude) to lay it out as ingredients and steps, and can have Google (Gemini) paint a picture of the finished dish. This is explained in the privacy policy. Then tap "Save recipe".
+> To try adding a recipe: tap "+ Add" and pick one of three ways: "Oma's own recipe" (type it, or photograph a handwritten recipe card, then tap "Tidy it up"), "Ask for a recipe" (say or type what you're making), or "Copy a dish" (photograph a dish). Then tap "Save recipe". On the recipe list, an admin can also hold the microphone button and speak a request.
+>
+> AI and privacy (Guideline 5.1.2(i)): the recipe helper sends what the admin types or says, their answers to its questions and any photo they choose to Anthropic, and the picture maker sends a short text description of the dish to Google (Gemini). Before the first use the app shows a "Use the AI helpers?" screen naming both companies and what is sent, and nothing is sent unless the admin taps "Yes". It can be turned off again under Account. Names, emails and account details are never sent. Recipes the AI writes from scratch are labelled "Recipe written by AI". Speech is turned into text by Apple's speech recognition. Readers who don't sign in never use the AI and nothing is collected from them.
 >
 > Account deletion: when signed in, tap Account (top right), then "Delete my account". Deleting the demo account removes it permanently; if you do, email help@omascookbook.app and we'll restore it straight away.
 >
@@ -129,7 +131,7 @@ The app has a sign-in, but only for family admins, so reviewers get a demo admin
 What the app does with data, which these answers are based on:
 - Readers (no account): nothing is collected. Recipes are fetched from the database; recently opened recipes are cached on the phone only.
 - Editors (family members on the allow-list): an email address and password to sign in (Supabase Auth). Recipes and photos they add are stored in Supabase.
-  Recipe text and photos they choose to tidy are sent to Anthropic (Claude) and Google (Gemini) to tidy the text and paint dish pictures; neither is used for advertising.
+  After they agree to a one-time in-app consent screen, recipe text, voice requests (as text) and photos they choose are sent to Anthropic to write recipes, and a text description to Google (Gemini) to paint dish pictures; neither is used for advertising. Speech is turned into text by the phone's own speech recognition (Apple on iPhone); the app doesn't record or keep audio, so **Audio Data is not collected**.
 - No analytics, no ads, no tracking, no third-party SDKs for marketing. Accounts can be deleted inside the app (Account → Delete my account).
 
 ### Apple App Privacy ("nutrition label")
@@ -137,7 +139,8 @@ What the app does with data, which these answers are based on:
 - **Contact Info → Email Address:** collected, linked to the user, used for **App Functionality** only. Not used for tracking.
 - **User Content → Photos or Videos:** collected, linked to the user, App Functionality only.
 - **User Content → Other User Content (recipes):** collected, linked to the user, App Functionality only.
-- Everything else (location, identifiers, usage data, diagnostics, purchases, health, contacts, browsing history): **not collected**.
+- Everything else (audio, location, identifiers, usage data, diagnostics, purchases, health, contacts, browsing history): **not collected**.
+- These match `ios/App/App/PrivacyInfo.xcprivacy` (the privacy manifest built into the app), which also declares the app's UserDefaults use (reason CA92.1).
 - **Tracking:** No.
 - **Export compliance:** uses only standard HTTPS encryption, so `ITSAppUsesNonExemptEncryption` is set to NO in `Info.plist` (no yearly self-classification report needed).
 

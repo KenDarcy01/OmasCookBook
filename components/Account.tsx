@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { hasAiConsent, setAiConsent } from "@/lib/aiConsent";
 import { deleteAccount, signOut, updatePassword, useEditor, usingSupabase } from "@/lib/data";
 import { LoginForm } from "./LoginForm";
 import { NewPasswordForm } from "./NewPasswordForm";
@@ -10,6 +11,8 @@ import { NewPasswordForm } from "./NewPasswordForm";
 export function Account() {
   const { session, isEditor, isDemo, loading } = useEditor();
   const [passwordSaved, setPasswordSaved] = useState(false);
+  const [aiOn, setAiOn] = useState(false);
+  useEffect(() => setAiOn(hasAiConsent()), []);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState<"account" | "cookbook_access" | null>(null);
@@ -56,6 +59,19 @@ export function Account() {
         </p>
         <button type="button" className="btn alt" onClick={() => signOut()}>Sign out</button>
       </div>
+
+      {isEditor && (
+        <div className="panel">
+          <h2 style={{ fontSize: 24 }}>AI helpers</h2>
+          <p style={{ margin: 0 }}>
+            {aiOn
+              ? "On. The recipe helper sends what you give it to Anthropic, and the picture maker sends a description of the dish to Google."
+              : "Off. You'll be asked before anything is sent to the AI helpers."}{" "}
+            <Link href="/privacy/">Privacy policy</Link>
+          </p>
+          {aiOn && <button type="button" className="btn alt" onClick={() => { setAiConsent(false); setAiOn(false); }}>Turn off the AI helpers</button>}
+        </div>
+      )}
 
       <div className="panel">
         <h2 style={{ fontSize: 24 }}>Change password</h2>
