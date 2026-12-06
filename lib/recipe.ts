@@ -57,6 +57,8 @@ export type Recipe = Omit<RecipeDraft, "questions"> & {
   original_text: string | null;
   card_image_path: string | null;
   photo_path: string | null;
+  /** Written by the AI helper from a request, not one of Oma's own recipes. */
+  ai_generated?: boolean;
   created_at: string;
 };
 

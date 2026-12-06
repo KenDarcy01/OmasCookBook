@@ -129,6 +129,7 @@ export function RecipeView() {
               <p className="eyebrow" style={{ margin: "0 0 6px" }}>{recipe.category}{recipe.season ? ` · ${recipe.season}` : ""}</p>
               <h1>{recipe.title}</h1>
               {recipe.subtitle && <p className="muted" style={{ margin: "6px 0 0" }}>{recipe.subtitle}</p>}
+              {recipe.ai_generated && <p style={{ margin: "8px 0 0" }}><span className="ai">✦ Recipe written by AI</span></p>}
             </div>
             {isEditor && (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -177,7 +178,7 @@ export function RecipeView() {
               {recipe.tip && (
                 <div className="tip">
                   <div className="hand">{recipe.tip}</div>
-                  <div className="small">Oma&apos;s tip</div>
+                  <div className="small">{recipe.ai_generated ? "Tip" : <>Oma&apos;s tip</>}</div>
                 </div>
               )}
             </section>

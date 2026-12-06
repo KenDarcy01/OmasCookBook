@@ -191,7 +191,7 @@ async function uniqueSlug(title: string): Promise<string> {
 
 export async function createRecipe(
   draft: Omit<RecipeDraft, "questions">,
-  extra: { original_text: string | null; card_image_path: string | null; photo_path?: string | null },
+  extra: { original_text: string | null; card_image_path: string | null; photo_path?: string | null; ai_generated?: boolean },
 ): Promise<string> {
   const slug = await uniqueSlug(draft.title);
   const { error } = await supabase().from(TABLE).insert({ ...draft, ...extra, slug });
@@ -286,6 +286,35 @@ export async function tidyRecipe(text: string, cards: Blob[]): Promise<{ draft: 
   }
   const out = data as { draft: RecipeDraft; dish_photo?: DishPhoto | null };
   return { draft: out.draft, dishPhoto: out.dish_photo ?? null };
+}
+
+/** One question the recipe helper asked, with the answer given (blank means "you decide"). */
+export type AskAnswer = { question: string; answer: string };
+/** A question from the recipe helper, with a few likely answers to tap. */
+export type AskQuestion = { question: string; options: string[] };
+
+/**
+ * Ask the AI helper (oma-tidy, mode "ask") for a brand-new recipe from a request such as "I'm making a beef stew for six".
+ * With `dishPhoto` (a photo of a dish, say in a restaurant), it works out a recipe that recreates it.
+ * It either asks a few questions first or returns the draft. With `final`, or once answers are given, it always writes the draft.
+ */
+export async function askForRecipe(
+  request: string,
+  answers: AskAnswer[] = [],
+  final = false,
+  dishPhoto: Blob | null = null,
+): Promise<{ questions: AskQuestion[] } | { draft: RecipeDraft }> {
+  const image = dishPhoto ? { media_type: "image/jpeg", data: await toBase64(dishPhoto) } : null;
+  const { data, error } = await supabase().functions.invoke("oma-tidy", { body: { mode: "ask", request, image, answers, final } });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    const body = ctx && typeof ctx.json === "function" ? await ctx.json().catch(() => null) : null;
+    throw new Error(body?.error ?? (error.name === "FunctionsHttpError" ? "The recipe helper had a hiccup. Please try again." : friendlyError(error, "the recipe helper")));
+  }
+  const out = data as { questions?: AskQuestion[]; draft?: RecipeDraft };
+  if (out.draft) return { draft: out.draft };
+  if (out.questions?.length) return { questions: out.questions };
+  throw new Error("The recipe helper had a hiccup. Please try again.");
 }
 
 /** What the picture maker needs to know about a recipe. */
