@@ -298,3 +298,7 @@ textarea.grow { field-sizing: content; resize: none; }
   .cook-title { font-size: 16px; }
   .cook-nav .btn { min-width: 0; flex: 0 0 auto; padding: 12px 18px; }
 }
+
+/* AI permission dialog */
+.consent-backdrop { position: fixed; inset: 0; z-index: 60; background: #2a223680; display: grid; place-items: center; padding: 16px; }
+.consent { max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto; }

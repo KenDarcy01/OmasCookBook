@@ -1,6 +1,6 @@
 // App Store screenshots of the real app (the native web bundle in out/, live recipes from Supabase).
 // Run by .github/workflows/screenshots.yml: serves out/ on :4173, then writes docs/screenshots/<size>/*.png.
-// The "Add a recipe" screen needs an admin: it fakes a signed-in session in the browser only
+// The admin screens (asking for a recipe, adding one) need an admin: it fakes a signed-in session in the browser only
 // (no real account, nothing is saved), so no password is needed here.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -54,36 +54,46 @@ for (const s of SIZES) {
   await settle(page);
   await page.screenshot({ path: `${dir}/1-recipes.png` });
 
-  await page.evaluate(() => window.scrollTo(0, document.querySelector(".pill")?.getBoundingClientRect().top + window.scrollY - 16 || 600));
-  await settle(page);
-  await page.screenshot({ path: `${dir}/2-recipe-list.png` });
-
   await page.goto(`${BASE}/recipe/?slug=${RECIPE}`);
   await settle(page);
-  await page.screenshot({ path: `${dir}/3-recipe.png` });
+  await page.screenshot({ path: `${dir}/2-recipe.png` });
 
-  await page.evaluate(() => document.getElementById("ing-h")?.scrollIntoView());
-  await page.evaluate(() => window.scrollBy(0, -16));
+  // Cook mode, on the second step.
+  await page.getByRole("button", { name: /Start cooking/ }).click();
+  await page.getByRole("button", { name: /Start ›/ }).click();
+  await page.getByRole("button", { name: /Next ›/ }).click();
   await settle(page);
-  await page.screenshot({ path: `${dir}/4-ingredients.png` });
+  await page.screenshot({ path: `${dir}/3-cook-mode.png` });
 
-  // Admin view: fake session + the two editor checks, in this browser only.
+  // Admin view: fake session + the editor checks, in this browser only. The AI helper is answered
+  // with a canned question so no real AI request is made.
   const { user, session } = fakeSession();
   const admin = await browser.newContext(options);
-  await admin.addInitScript(([key, value]) => localStorage.setItem(key, value), [`sb-${PROJECT}-auth-token`, JSON.stringify(session)]);
+  await admin.addInitScript(([key, value]) => {
+    localStorage.setItem(key, value);
+    localStorage.setItem("oma-cookbook:v1:ai-consent", "yes");
+  }, [`sb-${PROJECT}-auth-token`, JSON.stringify(session)]);
   const ap = await admin.newPage();
   await ap.route("**/rest/v1/rpc/oma_is_editor*", (r) => r.fulfill({ json: true }));
   await ap.route("**/rest/v1/rpc/oma_is_demo_editor*", (r) => r.fulfill({ json: false }));
   await ap.route("**/auth/v1/user*", (r) => r.fulfill({ json: user }));
   await ap.route("**/auth/v1/token*", (r) => r.fulfill({ json: session }));
+  await ap.route("**/functions/v1/oma-tidy*", (r) => r.fulfill({ json: { questions: [
+    { question: "What kind of cake are you making?", options: ["Chocolate", "Lemon drizzle", "Victoria sponge", "Coffee and walnut"] },
+    { question: "How many is it for?", options: ["6 to 8", "10 to 12", "A crowd"] },
+  ] } }));
+
   await ap.goto(`${BASE}/add/`);
   await settle(ap);
-  const box = ap.locator("textarea").first();
-  if (await box.count()) {
-    await box.fill("Apple tart\n\n8oz plain flour, 4oz butter, pinch of salt, a little cold water.\n\n2 large Bramley apples, peeled and sliced, 3oz sugar, a few cloves.\n\nRub the butter into the flour, bind with the water and rest it. Line a plate, fill with the apples and sugar, cover and bake in a hot oven (gas 6) about 40 mins until golden. Dust with sugar.");
-  }
-  await settle(ap);
   await ap.screenshot({ path: `${dir}/5-add-recipe.png` });
+
+  await ap.getByRole("radio", { name: /Ask for a recipe/ }).click();
+  await ap.getByRole("textbox", { name: /type what/ }).fill("I'm making a cake for Sunday");
+  await ap.getByRole("button", { name: "Ask", exact: true }).click();
+  await ap.getByRole("button", { name: "Lemon drizzle" }).click();
+  await ap.getByRole("button", { name: "10 to 12" }).click();
+  await settle(ap);
+  await ap.screenshot({ path: `${dir}/4-ask-for-a-recipe.png` });
   await admin.close();
   await ctx.close();
 }

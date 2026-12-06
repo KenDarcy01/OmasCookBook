@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <div className="wrap prose">
       <h1>Privacy policy</h1>
-      <p className="muted">Last updated 2 December 2026</p>
+      <p className="muted">Last updated 6 December 2026</p>
 
       <p>
         Oma&apos;s Cookbook is a family cookbook that anyone can read. It&apos;s run by Oma&apos;s family, not a company. There are no
@@ -36,6 +36,11 @@ export default function Page() {
           daily limit on costs. These notes are deleted after 30 days.
         </li>
         <li>
+          <b>Recipes written by AI.</b> When an admin asks for a recipe (by voice or typing) or sends a photo of a dish to have its recipe
+          worked out, the AI writes a new recipe and it&apos;s saved to the cookbook marked &ldquo;Recipe written by AI&rdquo;. We keep a
+          short note of what was asked for with it. The photo of the dish itself isn&apos;t kept.
+        </li>
+        <li>
           <b>On your own device.</b> The app keeps recipes you&apos;ve opened, and any recipe an admin is part-way through adding, so they
           work without a signal and aren&apos;t lost. They stay on your phone or computer.
         </li>
@@ -47,8 +52,9 @@ export default function Page() {
           <b>Supabase</b> stores the sign-ins, recipes and photos, and runs the recipe helper and picture maker.
         </li>
         <li>
-          <b>Anthropic</b> provides the AI that tidies up recipes. When you tap &ldquo;Tidy it up&rdquo;, what you typed or said and any photos of the
-          recipe card are sent to this AI. It also reads a recipe to describe the finished dish for the picture maker.
+          <b>Anthropic</b> (the Claude AI) writes and tidies recipes. Only admins use it, and only after agreeing in the app. When an admin taps
+          &ldquo;Tidy it up&rdquo;, asks for a recipe, or sends a photo of a dish, what they typed or said and any photos they chose (recipe cards or
+          dishes) are sent to Anthropic. It also reads a recipe to describe the finished dish for the picture maker.
         </li>
         <li>
           <b>Google (Gemini)</b> paints the picture of the finished dish from that description. Only the description is sent to Google, not
@@ -62,21 +68,27 @@ export default function Page() {
           processed on your device and isn&apos;t sent to IMG.LY.
         </li>
         <li>
-          <b>Speaking a recipe</b> uses your browser&apos;s or phone&apos;s own dictation, which may send the audio to Apple or Google to turn
-          it into text, under their privacy terms.
+          <b>Speaking to the app.</b> The hold-to-talk microphone uses your phone&apos;s or browser&apos;s own speech recognition (Apple&apos;s on
+          iPhone and iPad), which may send the audio to Apple or Google to turn it into text, under their privacy terms. The app only listens
+          while you hold the button down, and doesn&apos;t record or keep the audio; only the text goes to the recipe helper.
+        </li>
+        <li>
+          <b>Sharing a recipe</b> uses your phone&apos;s own share sheet. The app only hands it the recipe&apos;s name and web link; where it goes
+          is up to you.
         </li>
       </ul>
       <p>
         These services handle the data only to provide their service to us, under their own terms for business customers. We don&apos;t use
-        your data to train AI models.
+        your data to train AI models. Before anything is sent to Anthropic or Google the app asks the admin&apos;s permission, and they can
+        withdraw it any time under <Link href="/account/">Account</Link> → AI helper.
       </p>
 
       <h2>Deleting your data</h2>
       <p>
         If you&apos;re just reading recipes there&apos;s no account and nothing to delete; removing the app clears what it saved on your
         device. Admins can delete their account any time in the app under <Link href="/account/">Account</Link> → Delete account. That removes your
-        sign-in and your helper-request notes. Recipes belong to the family cookbook and stay unless they&apos;re deleted; deleting a recipe from
-        its Edit page also deletes its photos. If your sign-in is also used by another of the family&apos;s
+        sign-in and your helper-request notes. Recipes belong to the family cookbook and stay unless they&apos;re deleted; deleting a recipe (More → Delete
+        recipe, or from its Edit page) also deletes its photos. If your sign-in is also used by another of the family&apos;s
         apps, deleting your cookbook account removes your cookbook access and leaves that app alone.
       </p>
 

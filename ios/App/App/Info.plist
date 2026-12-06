@@ -23,15 +23,13 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>So you can speak a recipe out loud instead of typing it.</string>
+	<string>Lets you hold the mic button and say what you are making, or answer the recipe helper's questions, instead of typing.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Turns the recipe you speak into text.</string>
+	<string>Turns what you say into text so the recipe helper can write your recipe. Apple's speech recognition does this.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos of recipe cards and finished dishes to add to the cookbook.</string>
+	<string>Take a photo of a recipe card to copy it into the cookbook, of a dish you'd like the recipe for, or of a finished dish for its recipe page.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose photos of recipe cards and dishes to add to the cookbook.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Save recipe photos to your photo library.</string>
+	<string>Choose a photo of a recipe card, or of a dish you'd like the recipe for, to add to the cookbook.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteAccount, signOut, updatePassword, useEditor, usingSupabase } from "@/lib/data";
+import { hasAiConsent, setAiConsent } from "@/lib/aiConsent";
 import { LoginForm } from "./LoginForm";
 import { NewPasswordForm } from "./NewPasswordForm";
 
@@ -10,6 +11,8 @@ import { NewPasswordForm } from "./NewPasswordForm";
 export function Account() {
   const { session, isEditor, isDemo, loading } = useEditor();
   const [passwordSaved, setPasswordSaved] = useState(false);
+  const [aiOk, setAiOk] = useState(false);
+  useEffect(() => setAiOk(hasAiConsent()), []);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState<"account" | "cookbook_access" | null>(null);
@@ -56,6 +59,18 @@ export function Account() {
         </p>
         <button type="button" className="btn alt" onClick={() => signOut()}>Sign out</button>
       </div>
+
+      {isEditor && (
+        <div className="panel">
+          <h2 style={{ fontSize: 24 }}>AI helper</h2>
+          <p style={{ margin: 0 }}>
+            {aiOk
+              ? "Allowed on this device. When you ask for, tidy or picture a recipe, it's sent to Anthropic (Claude) and Google (Gemini) to do that."
+              : "Not allowed on this device yet. You'll be asked before anything is sent to the AI services."}
+          </p>
+          {aiOk && <button type="button" className="btn alt" onClick={() => { setAiConsent(false); setAiOk(false); }}>Stop using the AI helper</button>}
+        </div>
+      )}
 
       <div className="panel">
         <h2 style={{ fontSize: 24 }}>Change password</h2>

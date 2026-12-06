@@ -78,15 +78,19 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 > For years Oma has kept her favourite recipes in a handwritten book: the cakes and tarts, the puddings, the breads, the soups and the Sunday dinners that the family grew up on. Now every one of them is here, written out clearly with ingredients and method, and photographed so you know what you're aiming for.
 >
 > • Browse by category: baking, puddings, breads, dinners and more
-> • Large, easy-to-read text with step-by-step methods
+> • Large, easy-to-read text, and a cook mode that walks you through one step at a time with the screen kept on
+> • Share any recipe with a link, by message or email
 > • Recipes you've opened stay on your phone, so they're there in the kitchen even without a signal
 > • No account needed to read the recipes, and no ads
 >
-> New recipes are added by the family as Oma's pages are copied out, so the book keeps growing.
+> New recipes are added by the family as Oma's pages are copied out, so the book keeps growing. The family can also ask the app's AI helper for a new recipe by voice, or snap a dish they've enjoyed and have its recipe worked out; those recipes are clearly marked "Recipe written by AI".
 
 **Keywords (iOS, 100 characters):** recipes,family,cookbook,baking,desserts,puddings,Irish,traditional,home cooking,cakes,bread,dinner
 **Category:** Food & Drink (secondary: Lifestyle)
-**Age rating:** 4+ / Everyone. In Apple's questionnaire answer None / No to everything: no violence, mature themes, gambling, medical, alcohol, user-generated content shared with other users, messaging, web browsing or purchases. (Recipes are only written by family admins; the public can't post.)
+**Age rating:** 4+ / Everyone. In Apple's questionnaire answer None / No to everything: no violence, mature themes, gambling, medical, messaging, web browsing, advertising, parental controls or purchases.
+- *User-Generated Content:* No. Recipes are only written by a few family admins on an allow-list; the public can't post, comment or upload.
+- *Alcohol, Tobacco or Drug Use or References:* None. A few recipes use alcohol as a cooking ingredient (Guinness in a stew, brandy in a Christmas pudding), which isn't a depiction or promotion of drinking. If Apple ever disagrees, the answer would become "Infrequent/Mild", which may raise the rating.
+- *AI:* the AI helper only writes recipes for signed-in admins; there's no chatbot or open conversation, so nothing in the questionnaire applies.
 **Price:** free (decided 2 Dec 2026). No in-app purchases, no ads.
 **Support URL:** https://omascookbook.app (help@omascookbook.app)
 **Privacy policy URL:** https://omascookbook.app/privacy/ (contact privacy@omascookbook.app)
@@ -95,7 +99,7 @@ Ken's personal Google Play developer account (not CoachSmart's). Package name `a
 **Screenshots:** `docs/screenshots/` (taken from the real app by the **App Store screenshots** workflow; re-run it from Actions after big design changes).
 - `6.9-inch/` (1320 × 2868) and `6.5-inch/` (1284 × 2778): iPhone. App Store Connect only needs the 6.9" set; it scales it down for smaller iPhones.
 - `ipad-13-inch/` (2064 × 2752): needed because the app also runs on iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
-- Order: 1 home, 2 recipe list, 3 a recipe, 4 ingredients and method, 5 adding a recipe (admin).
+- Order: 1 home, 2 a recipe, 3 cook mode, 4 asking for a recipe by voice (admin), 5 the three ways to add a recipe (admin).
 - Google Play: use the 6.9" set (any 9:16-ish phone screenshots of 320 to 3840 px work; at least 2).
 
 ## App Review (Apple) and App access (Google Play)
@@ -116,7 +120,14 @@ The app has a sign-in, but only for family admins, so reviewers get a demo admin
 >
 > The demo account is a real admin account with one safety limit: recipes it adds are saved as hidden drafts that the public never sees, and it can only edit or delete the recipes it added, not the family's own recipes.
 >
-> To try adding a recipe: tap "+ Add", type a recipe any way you like (or take a photo of a handwritten recipe card), then tap "Tidy it up". The app sends the text or photo to Anthropic (Claude) to lay it out as ingredients and steps, and can have Google (Gemini) paint a picture of the finished dish. This is explained in the privacy policy. Then tap "Save recipe".
+> AI and your permission: the first time an admin uses an AI feature, the app shows a "Use the AI helper?" screen that says exactly what is sent (what they typed or said, and any photos they chose) and to whom (Anthropic's Claude AI for the recipe text and photos; Google Gemini for a short description of the dish, to paint its picture). Nothing is sent unless they tap Allow. They can withdraw permission any time under Account → AI helper. Readers never use AI features and nothing of theirs is sent anywhere.
+>
+> To try the admin features after signing in, tap "+ Add" and pick one of three options:
+> 1. "Oma's own recipe": type a recipe any way you like (or photograph a recipe card) and tap "Tidy it up". Check the tidied recipe and tap "Save recipe".
+> 2. "Ask for a recipe": hold the microphone button, say something like "I'm making scones for eight", and let go (or type it and tap Ask). The app may ask a quick question with tap-to-answer choices, then writes the recipe and saves it (marked "Recipe written by AI"). The first use asks for microphone and speech recognition permission.
+> 3. "Copy a dish": take or choose a photo of a plate of food and tap "Work out the recipe".
+>
+> On any recipe page: "Start cooking" shows one step at a time, and "Share" opens the share sheet with a link to the recipe. Admins also have "Edit", and "More" → New picture / Use my own photo / Delete recipe.
 >
 > Account deletion: when signed in, tap Account (top right), then "Delete my account". Deleting the demo account removes it permanently; if you do, email help@omascookbook.app and we'll restore it straight away.
 >
@@ -127,16 +138,18 @@ The app has a sign-in, but only for family admins, so reviewers get a demo admin
 ## Privacy answers (draft)
 
 What the app does with data, which these answers are based on:
-- Readers (no account): nothing is collected. Recipes are fetched from the database; recently opened recipes are cached on the phone only.
+- Readers (no account): nothing is collected. Recipes are fetched from the database; recently opened recipes are cached on the phone only. Share uses the phone's share sheet; the app doesn't see where a recipe goes.
 - Editors (family members on the allow-list): an email address and password to sign in (Supabase Auth). Recipes and photos they add are stored in Supabase.
-  Recipe text and photos they choose to tidy are sent to Anthropic (Claude) and Google (Gemini) to tidy the text and paint dish pictures; neither is used for advertising.
+  After they agree on the in-app "Use the AI helper?" screen (App Review guideline 5.1.2(i)), recipe text, what they say (as text) and photos they choose (recipe cards, or a dish to work out) are sent to Anthropic (Claude); a description of the dish goes to Google (Gemini) to paint its picture. Neither is used for advertising. Photos of dishes sent to "Copy a dish" are not stored.
+- Voice: hold-to-talk uses the system speech recognition (Apple's on iOS). The app never records or uploads audio itself, so Audio Data is **not collected** by us; only the text it produces is sent (covered by Other User Content).
 - No analytics, no ads, no tracking, no third-party SDKs for marketing. Accounts can be deleted inside the app (Account → Delete my account).
 
 ### Apple App Privacy ("nutrition label")
 - **Do you or your third-party partners collect data from this app?** Yes (editors only).
 - **Contact Info → Email Address:** collected, linked to the user, used for **App Functionality** only. Not used for tracking.
 - **User Content → Photos or Videos:** collected, linked to the user, App Functionality only.
-- **User Content → Other User Content (recipes):** collected, linked to the user, App Functionality only.
+- **User Content → Other User Content (recipes, and what admins type or say to the AI helper):** collected, linked to the user, App Functionality only.
+- **User Content → Audio Data:** not collected (speech is turned into text by Apple's speech recognition on the device's behalf; we never receive audio).
 - Everything else (location, identifiers, usage data, diagnostics, purchases, health, contacts, browsing history): **not collected**.
 - **Tracking:** No.
 - **Export compliance:** uses only standard HTTPS encryption, so `ITSAppUsesNonExemptEncryption` is set to NO in `Info.plist` (no yearly self-classification report needed).

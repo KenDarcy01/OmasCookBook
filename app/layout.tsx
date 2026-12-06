@@ -3,6 +3,7 @@ import "@fontsource/young-serif/400.css";
 import "@fontsource-variable/figtree/index.css";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
+import { AiConsentDialog } from "@/components/AiConsentDialog";
 import { Footer, TopBar } from "@/components/TopBar";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TopBar />
         <main>{children}</main>
         <Footer />
+        <AiConsentDialog />
       </body>
     </html>
   );
