@@ -1,16 +1,14 @@
 name: Phone apps
 
 # Proves the iPhone/iPad and Android apps still build on every pull request.
-# On main (and when run by hand) the iOS app is also signed and uploaded to TestFlight with
-# Ken's personal Apple account (App Store Connect API key secrets, see docs/app-stores.md).
-# Android: pull requests build it unsigned. On main (and when run by hand) it is also signed with
+# Uploads only happen when the workflow is run by hand (Actions > Phone apps > Run workflow),
+# never on a merge to main: Ken asks first, so a new build doesn't spend Actions minutes on every change.
+# Then the iOS app is signed and uploaded to TestFlight with Ken's personal Apple account
+# (App Store Connect API key secrets, see docs/app-stores.md), and the Android app is signed with
 # the Play upload key and, once PLAY_SERVICE_ACCOUNT_JSON is set, sent to the internal testing track.
 # The signed .aab is always kept as a download (needed by hand for the very first Play upload).
 on:
   pull_request:
-    paths-ignore: ["landing/**", "supabase/**", "docs/**", "**.md"]
-  push:
-    branches: [main]
     paths-ignore: ["landing/**", "supabase/**", "docs/**", "**.md"]
   workflow_dispatch:
 
@@ -55,7 +53,7 @@ jobs:
 
   testflight:
     name: iOS upload to TestFlight
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 60
     env:
@@ -167,7 +165,7 @@ jobs:
 
   play:
     name: Android upload to Google Play (internal testing)
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
