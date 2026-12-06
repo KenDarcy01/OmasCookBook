@@ -7,7 +7,7 @@ import { Ingredients } from "@/components/Ingredients";
 import { AiPicture } from "@/components/AiPicture";
 import { CookMode } from "@/components/CookMode";
 import { RecipeImage } from "@/components/RecipeImage";
-import { deleteRecipe, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
+import { canChange, deleteRecipe, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
 import { shareRecipe } from "@/lib/share";
 import { formatMinutes, type Recipe } from "@/lib/recipe";
 
@@ -36,8 +36,10 @@ export function RecipeView() {
   const slug = params.get("slug") ?? "";
   const isNew = params.get("new") === "1";
   const router = useRouter();
-  const { isEditor } = useEditor();
+  const editor = useEditor();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
+  // Demo (App Review) admins only get the editing buttons on recipes they added.
+  const isEditor = recipe ? canChange(editor, recipe) : false;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -185,6 +187,7 @@ export function RecipeView() {
               <p className="eyebrow" style={{ margin: "0 0 6px" }}>{recipe.category}{recipe.season ? ` · ${recipe.season}` : ""}</p>
               <h1>{recipe.title}</h1>
               {recipe.subtitle && <p className="muted" style={{ margin: "6px 0 0" }}>{recipe.subtitle}</p>}
+              {recipe.published === false && <p className="muted" style={{ margin: "6px 0 0", fontWeight: 600 }}>Hidden draft: only admins can see this recipe.</p>}
               {recipe.ai_generated && <p style={{ margin: "8px 0 0" }}><span className="ai">✦ Recipe written by AI</span></p>}
             </div>
             <div className="r-actions">

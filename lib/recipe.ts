@@ -60,6 +60,10 @@ export type Recipe = Omit<RecipeDraft, "questions"> & {
   /** Written by the AI helper from a request, not one of Oma's own recipes. */
   ai_generated?: boolean;
   created_at: string;
+  /** Hidden drafts (e.g. test recipes from the App Review demo account) are false. */
+  published?: boolean;
+  /** Who added it (null for older recipes). */
+  created_by?: string | null;
 };
 
 export function slugify(s: string): string {

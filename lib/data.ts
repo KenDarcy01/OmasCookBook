@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Recipe, RecipeDraft } from "./recipe";
 import { slugify } from "./recipe";
 import { SAMPLE_RECIPES } from "./samples";
+import { requireAiConsent } from "./aiConsent";
 
 /**
  * Everything runs in the browser (the site is static on GitHub Pages):
@@ -106,21 +107,33 @@ export async function getRecipe(slug: string): Promise<Recipe | null> {
 }
 
 // ---------- signing in ----------
-export type Editor = { session: Session | null; isEditor: boolean; loading: boolean };
+/**
+ * isDemo: the App Review demo admin. It can add recipes (saved as hidden drafts) and change only
+ * the ones it added; the database enforces this, so the app just hides the buttons it can't use.
+ */
+export type Editor = { session: Session | null; isEditor: boolean; isDemo: boolean; loading: boolean };
+
+/** Can this editor change this recipe? (Demo accounts only their own.) */
+export function canChange(editor: Editor, recipe: { created_by?: string | null }): boolean {
+  if (!editor.isEditor) return false;
+  return !editor.isDemo || (Boolean(recipe.created_by) && recipe.created_by === editor.session?.user.id);
+}
 
 export function useEditor(): Editor {
-  const [state, setState] = useState<Editor>({ session: null, isEditor: false, loading: usingSupabase });
+  const [state, setState] = useState<Editor>({ session: null, isEditor: false, isDemo: false, loading: usingSupabase });
   useEffect(() => {
     if (!usingSupabase) return;
     const sb = supabase();
     let alive = true;
     async function check(session: Session | null) {
       let isEditor = false;
+      let isDemo = false;
       if (session) {
-        const { data } = await sb.rpc("oma_is_editor");
-        isEditor = data === true;
+        const [editor, demo] = await Promise.all([sb.rpc("oma_is_editor"), sb.rpc("oma_is_demo_editor")]);
+        isEditor = editor.data === true;
+        isDemo = isEditor && demo.data === true;
       }
-      if (alive) setState({ session, isEditor, loading: false });
+      if (alive) setState({ session, isEditor, isDemo, loading: false });
     }
     sb.auth.getSession().then(({ data }) => check(data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, session) => {
@@ -210,7 +223,7 @@ export async function uploadImage(folder: string, blob: Blob): Promise<string> {
 export async function updateRecipe(slug: string, patch: Partial<Omit<Recipe, "id" | "slug" | "created_at">>): Promise<void> {
   const { data, error } = await supabase().from(TABLE).update(patch).eq("slug", slug).select("slug");
   if (error) throw new Error(error.code === "42501" ? "This account isn't allowed to change recipes." : friendlyError(error));
-  if (!data?.length) throw new Error("That recipe couldn't be saved. It may have been deleted.");
+  if (!data?.length) throw new Error("That recipe couldn't be saved. It may have been deleted, or this account may not be allowed to change it.");
   forget(`recipe:${slug}`);
 }
 
@@ -276,6 +289,7 @@ async function toBase64(blob: Blob): Promise<string> {
  * When a card has a photo of the finished dish on it, dishPhoto says where.
  */
 export async function tidyRecipe(text: string, cards: Blob[]): Promise<{ draft: RecipeDraft; dishPhoto: DishPhoto | null }> {
+  await requireAiConsent();
   const images = await Promise.all(cards.map(async (c) => ({ media_type: "image/jpeg", data: await toBase64(c) })));
   const { data, error } = await supabase().functions.invoke("oma-tidy", { body: { text, images } });
   if (error) {
@@ -304,6 +318,7 @@ export async function askForRecipe(
   final = false,
   dishPhoto: Blob | null = null,
 ): Promise<{ questions: AskQuestion[] } | { draft: RecipeDraft }> {
+  await requireAiConsent();
   const image = dishPhoto ? { media_type: "image/jpeg", data: await toBase64(dishPhoto) } : null;
   const { data, error } = await supabase().functions.invoke("oma-tidy", { body: { mode: "ask", request, image, answers, final } });
   if (error) {
@@ -326,6 +341,7 @@ export type PictureRecipe = Pick<RecipeDraft, "title" | "subtitle" | "category" 
  * `wish` is Oma's optional note on how it should look, e.g. "on the blue willow plate".
  */
 export async function makePicture(recipe: PictureRecipe, wish?: string): Promise<string> {
+  await requireAiConsent();
   const body = {
     title: recipe.title.trim() || "Oma's dish",
     subtitle: recipe.subtitle,
