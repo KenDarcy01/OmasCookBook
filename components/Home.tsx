@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AskForRecipe } from "@/components/AskForRecipe";
 import { RecipeImage } from "@/components/RecipeImage";
 import { friendlyError, listRecipes, savedRecipes, useEditor } from "@/lib/data";
 import { CATEGORIES, formatMinutes, type Recipe } from "@/lib/recipe";
@@ -48,6 +49,9 @@ export function Home() {
         </div>
         <p className="hand" style={{ fontSize: 24, margin: 0, maxWidth: 360 }}>The bakes, the puddings and the Sunday dinners.</p>
       </div>
+
+      {/* Admins can ask for a new recipe right here: hold, talk, let go. */}
+      {isEditor && !category && <div className="ask-home"><AskForRecipe kind="ask" compact /></div>}
 
       {featured && (
         <Link href={recipeHref(featured.slug)} className="hero">
