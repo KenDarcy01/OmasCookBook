@@ -102,7 +102,7 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
               <input type="text" aria-label={`Your own answer to: ${q.question}`} value={q.options.includes(asking.answers[i]) ? "" : asking.answers[i]}
                 placeholder="Or your own answer" disabled={busy !== null} onChange={(e) => setAnswer(i, e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && one && asking.answers[0].trim()) { e.preventDefault(); answer(0, asking.answers[0]); } }} />
-              <HoldToTalk label="Hold to answer" showHeard={false} disabled={busy !== null} onDone={(said) => answer(i, said)} />
+              <HoldToTalk iconOnly label="Hold to answer by voice" showHeard={false} disabled={busy !== null} onDone={(said) => answer(i, said)} />
             </div>
           </div>
         ))}
@@ -126,10 +126,26 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
     );
   }
 
+  if (kind === "ask" && compact) {
+    return (
+      <div className="ask ask-compact">
+        {working ? (
+          <p role="status" style={{ margin: 0 }}><span className="spinner" /> {working} {text && <i>({text})</i>}</p>
+        ) : (
+          <>
+            <HoldToTalk big label="Hold to ask for a recipe" onDone={(said) => { setText(said); void ask(said, null); }} />
+            <span className="small">Say what you&apos;re making. It goes straight into the cookbook.</span>
+          </>
+        )}
+        {error && <div className="error" role="alert">{error}</div>}
+      </div>
+    );
+  }
+
   if (kind === "ask") {
     return (
       <div className="ask">
-        {!compact && <h2>What are you making?</h2>}
+        <h2>What are you making?</h2>
         <p className="small" style={{ margin: 0 }}>
           Hold the button and say it, like &ldquo;I&apos;m making a beef stew for six&rdquo;. Let go when you&apos;re done and the new recipe goes
           straight into the cookbook. You can change it after.
@@ -139,7 +155,7 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
         ) : (
           <HoldToTalk big label="Hold to ask for a recipe" onDone={(said) => { setText(said); void ask(said, null); }} />
         )}
-        {!compact && (
+        {(
           <div className="ask-row">
             <input type="text" aria-label="Or type what you're making" value={text} placeholder="Or type it: I'm making…" disabled={busy !== null}
               onChange={(e) => setText(e.target.value)}
@@ -184,7 +200,7 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
           <div className="ask-row">
             <input type="text" aria-label="Anything to add about the dish" value={text} placeholder="Anything to add? (optional)" disabled={busy !== null}
               onChange={(e) => setText(e.target.value)} />
-            <HoldToTalk label="Hold to tell me" showHeard={false} disabled={busy !== null} onDone={(said) => setText((t) => (t ? t.trimEnd() + " " : "") + said)} />
+            <HoldToTalk iconOnly label="Hold to tell me about it" showHeard={false} disabled={busy !== null} onDone={(said) => setText((t) => (t ? t.trimEnd() + " " : "") + said)} />
           </div>
           {working ? (
             <p role="status" style={{ margin: 0 }}><span className="spinner" /> {working}</p>

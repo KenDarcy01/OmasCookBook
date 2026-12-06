@@ -243,7 +243,7 @@ export function AddRecipe() {
         )}
       </section>
 
-      {(mode === "card" || !mode) && <section id="draft-panel" className="panel" aria-labelledby="out-h" style={{ background: draft ? "#fff" : "var(--sand)" }}>
+      {(mode === "card" || !mode) && <section id="draft-panel" className={`panel${draft ? "" : " placeholder"}`} aria-labelledby="out-h" style={{ background: draft ? "#fff" : "var(--sand)" }}>
         {!draft ? (
           <div style={{ display: "grid", gap: 10, padding: "30px 0", textAlign: "center" }}>
             <h2 id="out-h" style={{ fontSize: 24 }}>Your tidy recipe appears here</h2>

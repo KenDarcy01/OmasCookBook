@@ -239,3 +239,62 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.55; }
 .cook-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .cook-dots span.past { background: var(--plum-soft); }
 .cook-dots span.on { background: var(--plum); }
+
+/* recipe page actions: Start cooking, Share, Edit, and a More menu */
+.r-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.r-actions .cook-btn { padding: 10px 18px; min-height: 48px; }
+.more { position: relative; }
+.more summary { list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 30px -12px #2a223655; display: grid; min-width: 220px; padding: 6px; }
+.more-menu > * { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 0; background: none; font: 600 16px var(--font-body), sans-serif; color: var(--ink); text-decoration: none; border-radius: 10px; cursor: pointer; text-align: left; }
+.more-menu > *:hover { background: var(--sand); }
+.more-menu .danger { color: var(--danger); }
+.more-menu > :disabled { opacity: .5; }
+
+/* auto-growing text boxes (method steps, tip) */
+textarea.grow { field-sizing: content; resize: none; }
+
+/* hold-to-talk sizes */
+.ptt.big { min-height: 56px; font-size: 18px; padding: 12px 22px; }
+.ptt.icon { min-width: 48px; min-height: 48px; padding: 0; font-size: 20px; flex: 0 0 auto; }
+.ask-row:has(.ptt.icon) { flex-wrap: nowrap; }
+.ask-row:has(.ptt.icon) input { min-width: 0; flex: 1 1 auto; }
+.ask-row .ptt-wrap:has(.ptt.icon) { flex: 0 0 auto; }
+.ask-compact { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
+.ask-compact .small { flex: 1 1 200px; margin: 0; }
+
+@media (max-width: 860px) {
+  .panel.placeholder { display: none; }
+}
+@media (max-width: 640px) {
+  .r-actions { width: 100%; }
+  .r-actions .cook-btn { flex: 1 1 100%; min-height: 54px; font-size: 18px; }
+  .r-actions > .btn.alt, .r-actions .more { flex: 1 1 0; }
+  .r-actions .more summary { width: 100%; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card .t { padding: 10px 12px 12px; font-size: 15px; line-height: 1.3; }
+  .card .t span { font-size: 13px; margin-top: 2px; }
+  .ask-compact .ptt-wrap, .ask-compact .ptt { width: 100%; }
+  .ask-compact .ptt-wrap { justify-items: stretch; }
+}
+@media (max-width: 480px) {
+  .wrap:not(.topbar .wrap) { padding: 0 14px; }
+  .panel { padding: 16px; gap: 14px; border-radius: 16px; }
+  .add { padding: 14px 0 40px; gap: 16px; }
+  .ask { padding: 12px; }
+}
+.more[open] summary { background: var(--sand); }
+/* cook mode must never be wider than the phone: long titles and many steps used to push it off the right edge */
+.cook { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.cook-top, .cook-nav { min-width: 0; }
+.cook-title { min-width: 0; }
+.cook-step { overflow-wrap: anywhere; }
+.cook-dots { min-width: 0; }
+.cook-progress { flex: 1; min-width: 0; text-align: center; font-weight: 700; color: var(--muted); }
+@media (max-width: 480px) {
+  .cook { padding-left: 12px; padding-right: 12px; }
+  .cook-top .btn.small { padding: 8px 10px; }
+  .cook-title { font-size: 16px; }
+  .cook-nav .btn { min-width: 0; flex: 0 0 auto; padding: 12px 18px; }
+}
