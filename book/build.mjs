@@ -344,7 +344,8 @@ const PAGINATE = String.raw`
 })`;
 
 // ---------- main ----------
-const recipes = await loadRecipes();
+// book.json categoryOf can place a recipe in a different chapter for the book only.
+const recipes = (await loadRecipes()).map((r) => ({ ...r, category: (book.categoryOf || {})[r.slug] || r.category }));
 console.log(`${recipes.length} recipes`);
 const photos = {};
 for (const r of recipes) photos[r.slug] = await photoFile(r);

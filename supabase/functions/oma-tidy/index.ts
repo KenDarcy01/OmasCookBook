@@ -9,7 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { z } from "npm:zod@4.6.7";
 
 // Keep in sync with lib/recipe.ts (RecipeDraftSchema).
-const CATEGORIES = ["Cakes", "Traybakes & biscuits", "Desserts"] as const;
+const CATEGORIES = ["Cakes", "Cupcakes & muffins", "Traybakes & biscuits", "Desserts", "Savoury bakes"] as const;
 const Ingredient = z.object({
   name: z.string().describe("Ingredient name in plain English, e.g. 'Bramley apples' or 'Plain flour'"),
   amount: z.number().nullable().describe("Metric amount as a number (grams, ml) or a count. Null for 'to taste' or 'a pinch'."),

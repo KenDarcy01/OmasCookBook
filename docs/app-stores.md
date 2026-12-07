@@ -77,7 +77,7 @@ Nothing else of CoachSmart's is touched: Oma's Cookbook is a separate app in tha
 >
 > For years Oma has kept her favourite recipes in a handwritten book: the cakes, the tarts, the traybakes and the desserts that the family grew up on. Now every one of them is here, written out clearly with ingredients and method, and photographed so you know what you're aiming for.
 >
-> • Browse by category: cakes, traybakes and biscuits, and desserts
+> • Browse by category: cakes, cupcakes and muffins, traybakes and biscuits, desserts and savoury bakes
 > • Large, easy-to-read text with step-by-step methods
 > • Recipes you've opened stay on your phone, so they're there in the kitchen even without a signal
 > • No account needed to read the recipes, and no ads
