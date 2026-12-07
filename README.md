@@ -1,6 +1,6 @@
 # Oma's Cookbook
 
-A family cookbook for Oma's recipes: mostly Irish bakes, puddings and Sunday dinners.
+A family cookbook for Oma's recipes: Irish cakes, bakes and desserts.
 
 - **Add a recipe** (`/add/`): type or paste it, upload a photo of a handwritten card, or speak it. Claude tidies it into ingredients, steps, times and oven temperature, keeping ounces and gas marks next to the metric amounts and Oma's notes as "Oma's tip". Oma checks the draft and saves.
 - **Picture of the dish**: after tidying, the recipe gets an appetising photo of the finished dish, made from its name, ingredients and method. Oma can ask for another (optionally saying how it should look, e.g. "with custard"), use the dish photo from the card, or take her own. On a recipe page, editors can make a **New picture** any time and keep it or keep the current photo.

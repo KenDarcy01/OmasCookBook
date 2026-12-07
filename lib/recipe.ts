@@ -1,13 +1,9 @@
 import { z } from "zod";
 
 export const CATEGORIES = [
-  "Baking",
-  "Puddings",
-  "Breads",
-  "Sunday dinner",
-  "Soups & starters",
-  "Christmas",
-  "Everyday meals",
+  "Cakes",
+  "Traybakes & biscuits",
+  "Desserts",
 ] as const;
 
 export const IngredientSchema = z.object({

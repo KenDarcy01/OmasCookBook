@@ -76,7 +76,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
       <div class="hand q">“${esc(quote)}”</div></div><div class="site">omascookbook.app</div>`;
     const front = `<div class="cloth"></div><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
       <div class="label"><div class="oval ph" style="background-image:url('${hero}')"></div>
-      <div class="kicker">${esc(book.kicker || "Cakes · Puddings · Sunday dinners")}</div>
+      <div class="kicker">${esc(book.kicker || "Cakes · Bakes · Desserts")}</div>
       <h1 class="serif">${esc(book.title)}</h1><div class="flour">✦</div><div class="hand by">${esc(book.author)}</div></div>`;
     return { html: doc(css, back, front), W, H };
   }
@@ -109,7 +109,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
       <div class="grid">${featured.slice(0, 6).map((p) => `<div class="ph" style="background-image:url('${p}')"></div>`).join("")}</div>
       <div class="hand q">“${esc(quote)}”</div></div><div class="site">omascookbook.app</div>`;
     const front = `<div class="ph big" style="background-image:url('${hero}')"></div><div class="shade"></div>
-      <div class="lock"><span class="hand omas">${esc(book.author)}'s</span><h1 class="serif">Cookbook</h1><div class="tag">${esc(book.kicker || "Cakes · Puddings · Sunday dinners")}</div></div>
+      <div class="lock"><span class="hand omas">${esc(book.author)}'s</span><h1 class="serif">Cookbook</h1><div class="tag">${esc(book.kicker || "Cakes · Bakes · Desserts")}</div></div>
       <div class="foot"><div class="n">${esc(book.subtitle)}</div><div class="seal"><div><b>${count}</b><span>family<br>recipes</span></div></div></div>`;
     return { html: doc(css, back, front), W, H };
   }

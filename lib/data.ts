@@ -308,7 +308,7 @@ export type AskAnswer = { question: string; answer: string };
 export type AskQuestion = { question: string; options: string[] };
 
 /**
- * Ask the AI helper (oma-tidy, mode "ask") for a brand-new recipe from a request such as "I'm making a beef stew for six".
+ * Ask the AI helper (oma-tidy, mode "ask") for a brand-new recipe from a request such as "I'm making an apple crumble for six".
  * With `dishPhoto` (a photo of a dish, say in a restaurant), it works out a recipe that recreates it.
  * It either asks a few questions first or returns the draft. With `final`, or once answers are given, it always writes the draft.
  */

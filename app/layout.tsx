@@ -12,7 +12,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Oma's Cookbook", template: "%s · Oma's Cookbook" },
-  description: "Oma's family recipes: the bakes, the puddings and the Sunday dinners.",
+  description: "Oma's family recipes: her cakes, bakes and desserts.",
   // iPhone "Add to Home Screen" opens full screen, like the Android install.
   appleWebApp: { capable: true, title: "Oma's Cookbook", statusBarStyle: "default" },
 };
