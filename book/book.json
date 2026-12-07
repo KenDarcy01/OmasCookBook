@@ -1,0 +1,27 @@
+{
+  "title": "Oma's Cookbook",
+  "subtitle": "Family favourites, cakes and puddings from Oma's kitchen",
+  "author": "Oma",
+  "year": 2026,
+  "dedication": "For my children and grandchildren, who licked the bowls.",
+  "intro": [
+    "These are the recipes from my old handwritten book: the cakes for birthdays, the puddings for Sundays, and the dinners that brought everyone round the table.",
+    "Some came from my own mother, some from friends, and some I worked out myself over many years of baking. I have written them the way I make them, with a few notes in the margins.",
+    "Don't worry if yours doesn't look like the picture. Make it with love and it will taste right."
+  ],
+  "blurb": [
+    "Oma's Cookbook gathers the recipes from Oma's well-loved, handwritten kitchen notebook: rich chocolate cakes, coffee and walnut bakes, trifles and a proper Sunday roast.",
+    "Every recipe has metric amounts, oven temperatures with gas marks, clear step-by-step methods and Oma's own tips from the margins."
+  ],
+  "chapters": {
+    "Baking": "Cakes, buns and bakes for birthdays and Sunday visits",
+    "Puddings": "Something sweet after dinner",
+    "Breads": "Soda bread and other loaves",
+    "Sunday dinner": "The big meal of the week",
+    "Soups & starters": "To start",
+    "Christmas": "Festive baking",
+    "Everyday meals": "Weeknight dinners"
+  },
+  "coverPhoto": "chocolate-tiramisu-cake",
+  "minPages": 44
+}
