@@ -198,8 +198,9 @@ function interiorHtml(recipes) {
 .method { height: var(--method-h, 7.5in); column-count: 2; column-gap: .35in; column-fill: auto; }
 .method.balanced { column-fill: balance; height: auto; max-height: var(--method-h, 7.5in); }
 .method ol { list-style: none; margin: 0; padding: 0; counter-reset: s var(--start, 0); }
-.method li { counter-increment: s; position: relative; padding-left: .3in; font-size: 10.5pt; line-height: 1.5; margin-bottom: .1in; break-inside: avoid; }
-.method li::before { content: counter(s); position: absolute; left: 0; top: .02in; font-family: "Young Serif", serif; color: var(--plum); font-size: 11pt; }
+/* Grid, not an absolute number, so a step and its number can never land in different columns. */
+.method li { counter-increment: s; display: grid; grid-template-columns: .3in 1fr; font-size: 10.5pt; line-height: 1.5; margin-bottom: .1in; break-inside: avoid; }
+.method li::before { content: counter(s); font-family: "Young Serif", serif; color: var(--plum); font-size: 11pt; }
 .tip { margin-top: .25in; background: var(--plum-soft); border-radius: 14px; padding: .16in .22in; break-inside: avoid; }
 .tip .label { font-size: 7.5pt; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--plum); }
 .tip .hand { font-size: 17pt; line-height: 1.15; margin-top: .04in; }
