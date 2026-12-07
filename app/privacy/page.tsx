@@ -8,10 +8,11 @@ export default function Page() {
   return (
     <div className="wrap prose">
       <h1>Privacy policy</h1>
-      <p className="muted">Last updated 6 December 2026</p>
+      <p className="muted">Last updated 7 December 2026</p>
 
       <p>
-        Oma&apos;s Cookbook is a family cookbook that anyone can read. It&apos;s run by Oma&apos;s family, not a company. There are no
+        Oma&apos;s Cookbook is a family cookbook that anyone can read. It&apos;s run by Oma&apos;s family. On Google Play the app is published for the family
+        by CoachSmart, and this policy covers it there too. There are no
         adverts, no tracking and no analytics, and nothing is sold or shared for marketing.
       </p>
 
