@@ -7,7 +7,7 @@ The phone apps are the same cookbook as https://omascookbook.app/recipes/, wrapp
 |---|---|
 | App name | Oma's Cookbook |
 | Bundle ID / application ID | `app.omascookbook` |
-| Version | 1.0 (build number = GitHub Actions run number) |
+| Version | 1.0.1 (build number = GitHub Actions run number) |
 | iOS minimum | iOS 16 |
 | Android minimum | Android 8 (API 26) |
 | Icon and splash | `assets/` (generated into `ios/` and `android/` with `@capacitor/assets`) |
