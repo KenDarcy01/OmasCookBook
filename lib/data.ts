@@ -80,7 +80,11 @@ function forget(key: string) {
 /** The recipe list saved on this device last time it loaded (null if never). */
 export function savedRecipes(category?: string): Recipe[] | null {
   const all = recall<Recipe[]>("list");
-  return all ? all.filter((r) => !category || r.category === category) : null;
+  if (!all) return null;
+  return all
+    .filter((r) => !category || r.category === category)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at)); // oldest first, like the live list
+
 }
 /** A recipe saved on this device last time it was opened (null if never). */
 export function savedRecipe(slug: string): Recipe | null {
@@ -88,8 +92,10 @@ export function savedRecipe(slug: string): Recipe | null {
 }
 
 export async function listRecipes(category?: string): Promise<Recipe[]> {
-  if (!usingSupabase) return SAMPLE_RECIPES.filter((r) => !category || r.category === category);
-  let q = supabase().from(TABLE).select("*").order("created_at", { ascending: false });
+  if (!usingSupabase) {
+    return SAMPLE_RECIPES.filter((r) => !category || r.category === category).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }
+  let q = supabase().from(TABLE).select("*").order("created_at", { ascending: true }); // oldest first: the order Oma added them
   if (category) q = q.eq("category", category);
   const { data, error } = await withTimeout(q);
   if (error) throw new Error(error.message);
