@@ -30,8 +30,15 @@ export function supabase(): SupabaseClient {
   return client;
 }
 
-export function photoUrl(p: string | null): string | null {
+/**
+ * A picture's address. With a width, Supabase resizes and compresses it on the fly (and sends WebP to
+ * browsers that take it): a dish picture is ~850 KB at full size but ~100 KB at 600 px wide.
+ * Stick to the two widths below, since each new size of a picture counts as a transformation.
+ */
+export const PHOTO_WIDTH = { card: 600, large: 1200 } as const;
+export function photoUrl(p: string | null, width?: number): string | null {
   if (!p) return null;
+  if (width) return `${URL}/storage/v1/render/image/public/${BUCKET}/${p}?width=${width}&quality=75`;
   return `${URL}/storage/v1/object/public/${BUCKET}/${p}`;
 }
 
