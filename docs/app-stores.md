@@ -6,7 +6,8 @@ The phone apps are the same cookbook as https://omascookbook.app/recipes/, wrapp
 | | |
 |---|---|
 | App name | Oma's Cookbook |
-| Bundle ID / application ID | `app.omascookbook` |
+| iOS bundle ID | `app.omascookbook` |
+| Android application ID | `app.omascookbook.android` (new app in the CoachSmart Play account, 7 Dec 2026) |
 | Version | 1.0.1 (build number = GitHub Actions run number) |
 | iOS minimum | iOS 16 |
 | Android minimum | Android 8 (API 26) |
@@ -43,24 +44,23 @@ As of 3 Dec 2026 GitHub's macOS runner (macos-26 image) only has Xcode 26.x, so 
 The workflow already switches to the newest Xcode 27 by itself once the runner has one; if none has appeared by March 2027,
 change `runs-on: macos-latest` to a newer macOS runner image that includes Xcode 27.
 
-### Google (internal testing, then production)
-Ken's personal Google Play developer account (not CoachSmart's). Package name `app.omascookbook`.
+### Google (CoachSmart organisation account)
+Since 7 Dec 2026 the Android app is published from the **CoachSmart organisation** Google Play developer account
+(an organisation account needs no 12-tester closed test before production). Package name `app.omascookbook.android`;
+the earlier draft `app.omascookbook` in Ken's personal Play account is no longer used. The store shows CoachSmart as the developer.
+Nothing else of CoachSmart's is touched: Oma's Cookbook is a separate app in that account, and its service account only has access to this app.
 
-1. In the Play Console, create the app "Oma's Cookbook" (App, **Free**, accept the declarations). Free is permanent on Play: a free app can never later become paid.
-2. Add the upload key as GitHub repository secrets (Settings → Secrets and variables → Actions):
-   - `ANDROID_KEYSTORE_BASE64`: the upload keystore (PKCS12, key alias `upload`), base64 encoded
-   - `ANDROID_KEYSTORE_PASSWORD`: its password (store and key share it)
-
-   The key was generated on 4 Dec 2026 (upload certificate SHA-256 `4F:B6:19:27:17:0F:86:D2:12:9C:10:1A:95:09:7F:2D:E3:E2:29:CB:52:DE:16:23:46:3C:5C:59:A4:96:80:89`).
-   Play App Signing keeps the real app signing key at Google, so if this upload key is ever lost it can be reset in Play Console → Test and release → App integrity.
-3. Run Actions → Phone apps → Run workflow. The **Android upload to Google Play** job builds a signed `.aab` (version code = run number) and keeps it as a download.
-   Google requires the very first bundle to be uploaded by hand: Play Console → Test and release → Testing → Internal testing → Create new release → upload that `.aab` → Save → Review → Roll out.
-   Add testers (email list) on the Testers tab and open the opt-in link on the phone.
-4. For automatic uploads: in Google Cloud Console (same Google account), create a project, enable the **Google Play Android Developer API**, create a service account and a JSON key for it.
-   In Play Console → Users and permissions → Invite new users, invite the service account's email with access to Oma's Cookbook and the permission **Release apps to testing tracks**.
-   Save the whole JSON file as the secret `PLAY_SERVICE_ACCOUNT_JSON`.
-   From then on each run by hand (Actions → Phone apps → Run workflow, after asking Ken) uploads a new build to internal testing (as a draft to roll out by hand while the app has never been reviewed).
-5. **Production on a new personal account:** Google requires a closed test with at least 12 testers opted in for 14 days in a row before production access can be requested.
+1. In the CoachSmart Play Console, create the app "Oma's Cookbook" (App, **Free**, accept the declarations). Free is permanent on Play.
+2. The upload key is the same as before (GitHub secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, PKCS12, alias `upload`,
+   generated 4 Dec 2026, upload certificate SHA-256 `4F:B6:19:27:17:0F:86:D2:12:9C:10:1A:95:09:7F:2D:E3:E2:29:CB:52:DE:16:23:46:3C:5C:59:A4:96:80:89`).
+   Play App Signing keeps the real app signing key at Google; a lost upload key can be reset in Play Console → Test and release → App integrity.
+3. Run Actions → Phone apps → Run workflow with **android-bundle-only** (after asking Ken). It builds the signed `.aab` (version code = run number)
+   and keeps it as a download, with no upload anywhere. Google requires the very first bundle of a new app to be uploaded by hand in Play Console.
+4. For automatic uploads: in Google Cloud Console, create a project for Oma's Cookbook, enable the **Google Play Android Developer API**,
+   create a service account and a JSON key. In the CoachSmart Play Console → Users and permissions → Invite new users, invite the service
+   account's email with **App permissions → Oma's Cookbook only** (not account permissions), with "Release apps to testing tracks" and
+   "Release to production". Save the JSON as the secret `PLAY_SERVICE_ACCOUNT_JSON`, replacing the personal account's one.
+   Then each run by hand with **android** or **both** (after asking Ken) uploads to the internal testing track; promote it to production in Play Console.
 
 ### Supabase
 - Password reset emails from the app link to https://omascookbook.app/reset/, so `https://omascookbook.app/**` must be in Supabase Auth → URL Configuration → Redirect URLs.

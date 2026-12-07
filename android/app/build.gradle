@@ -11,7 +11,7 @@ android {
     namespace = "app.omascookbook"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.omascookbook"
+        applicationId "app.omascookbook.android"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((project.findProperty("versionCode") ?: "1") as Integer)
         versionName "1.0.1"
