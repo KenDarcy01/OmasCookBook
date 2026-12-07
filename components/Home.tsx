@@ -2,28 +2,41 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AskForRecipe } from "@/components/AskForRecipe";
 import { RecipeImage } from "@/components/RecipeImage";
+import { rememberListSpot, takeListScroll } from "@/lib/listReturn";
 import { friendlyError, listRecipes, savedRecipes, useEditor } from "@/lib/data";
 import { CATEGORIES, formatMinutes, type Recipe } from "@/lib/recipe";
 
 export const recipeHref = (slug: string) => `/recipe/?slug=${encodeURIComponent(slug)}`;
 
+/**
+ * The lists loaded while the app is open, by category. Coming back from a recipe shows the list
+ * straight away from here (no "Opening the recipe box…" flash, no blank page), then refreshes quietly.
+ */
+const shown = new Map<string, Recipe[]>();
+
 export function Home() {
   const c = useSearchParams().get("c");
   const category = CATEGORIES.find((x) => x === c);
-  const [recipes, setRecipes] = useState<Recipe[] | null>(null);
+  const key = category ?? "";
+  const [recipes, setRecipes] = useState<Recipe[] | null>(() => shown.get(key) ?? null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const { isEditor } = useEditor();
 
   useEffect(() => {
     let alive = true;
-    setRecipes(null);
+    // Keep showing what we already have for this category while it refreshes.
+    setRecipes(shown.get(key) ?? null);
     setError(null);
     listRecipes(category).then(
-      (r) => alive && setRecipes(r),
+      (r) => {
+        if (!alive) return;
+        shown.set(key, r);
+        setRecipes(r);
+      },
       (e) => {
         if (!alive) return;
         setError(friendlyError(e));
@@ -33,11 +46,26 @@ export function Home() {
       },
     );
     return () => { alive = false; };
-  }, [category, attempt]);
+  }, [category, key, attempt]);
+
+  // Back from a recipe: put the list where it was, once the cards are on the page.
+  const restoreTo = useRef<number | null | undefined>(undefined);
+  if (restoreTo.current === undefined && typeof window !== "undefined") restoreTo.current = takeListScroll(key);
+  useLayoutEffect(() => {
+    if (restoreTo.current == null || !recipes) return;
+    const y = restoreTo.current;
+    restoreTo.current = null;
+    window.scrollTo(0, y);
+    // Pictures can still be loading; nudge again after they've had a moment, unless she has scrolled since.
+    const t = setTimeout(() => { if (window.scrollY < y - 4) window.scrollTo(0, y); }, 150);
+    return () => clearTimeout(t);
+  }, [recipes]);
 
   // The big picture at the top is the newest of Oma's own recipes (AI-written ones aren't "from Oma").
-  const featured = recipes && !category
-    ? (recipes.find((r) => r.photo_path && !r.ai_generated) ?? recipes.find((r) => r.photo_path) ?? recipes[0])
+  // The list runs oldest first, so look from the end.
+  const newestFirst = recipes ? [...recipes].reverse() : null;
+  const featured = newestFirst && !category
+    ? (newestFirst.find((r) => r.photo_path && !r.ai_generated) ?? newestFirst.find((r) => r.photo_path) ?? newestFirst[0])
     : undefined;
   const rest = (recipes ?? []).filter((r) => r !== featured);
 
@@ -57,7 +85,7 @@ export function Home() {
       {isEditor && !category && <div className="ask-home"><AskForRecipe kind="ask" compact /></div>}
 
       {featured && (
-        <Link href={recipeHref(featured.slug)} className="hero">
+        <Link href={recipeHref(featured.slug)} className="hero" onClick={() => rememberListSpot(key, featured.slug)}>
           <RecipeImage recipe={featured} priority />
           <div className="over">
             <span className="tag">{featured.ai_generated ? "Newest recipe" : "Latest from Oma"}</span>
@@ -96,7 +124,7 @@ export function Home() {
       {rest.length > 0 && (
         <div className="grid">
           {rest.map((r) => (
-            <Link key={r.id} href={recipeHref(r.slug)} className="card">
+            <Link key={r.id} href={recipeHref(r.slug)} className="card" onClick={() => rememberListSpot(key, r.slug)}>
               <div className="photo"><RecipeImage recipe={r} /></div>
               <div className="t">
                 {r.title}
