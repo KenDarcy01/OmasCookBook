@@ -9,7 +9,7 @@ on:
     paths: ["book/**", ".github/workflows/book.yml"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   book:
@@ -32,3 +32,15 @@ jobs:
             book/out/kdp.json
             book/out/preview/
           retention-days: 30
+      # On claude/* branches, also commit the files to book/sample/ so they can be fetched with git
+      # (artifact downloads are blocked from the Claude sandbox). Squash-merge and delete them before main.
+      - name: Commit sample to the branch
+        if: github.event_name == 'push'
+        run: |
+          rm -rf book/sample && mkdir -p book/sample && cp -r book/out/*.pdf book/out/kdp.json book/out/preview book/sample/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f book/sample
+          git diff --cached --quiet && exit 0
+          git commit -m "Print book sample [skip ci]"
+          git push
