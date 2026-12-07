@@ -10,7 +10,10 @@
 const SPOT_KEY = "oma:list-spot";
 const RETURN_KEY = "oma:list-return";
 
-type Spot = { category: string; y: number; slug: string; historyLength: number };
+// historyLength is filled in when the recipe page opens (history.length then), so a later Back can tell
+// whether the list is still right behind it. Counting at tap time fails after an earlier Back, because
+// the browser still holds the "forward" page then.
+type Spot = { category: string; y: number; slug: string; historyLength: number | null };
 
 function read(): Spot | null {
   try {
@@ -22,8 +25,17 @@ function read(): Spot | null {
 
 /** The list calls this as a recipe is tapped. */
 export function rememberListSpot(category: string, slug: string) {
-  const spot: Spot = { category, y: window.scrollY, slug, historyLength: window.history.length };
+  write({ category, y: window.scrollY, slug, historyLength: null });
+}
+
+function write(spot: Spot) {
   try { sessionStorage.setItem(SPOT_KEY, JSON.stringify(spot)); } catch { /* ignore */ }
+}
+
+/** The recipe page calls this as it opens: note where in history we are, if we came from the list. */
+export function arrivedFromList(slug: string) {
+  const spot = read();
+  if (spot && spot.slug === slug && spot.historyLength === null) write({ ...spot, historyLength: window.history.length });
 }
 
 /** The list page this recipe was opened from ("/recipes/" if we don't know). */
@@ -35,7 +47,7 @@ export function listHref(): string {
 /** True when the page right behind this one in history is the list this recipe was opened from. */
 export function listIsBehind(slug: string): boolean {
   const spot = read();
-  return Boolean(spot && spot.slug === slug && window.history.length === spot.historyLength + 1);
+  return Boolean(spot && spot.slug === slug && spot.historyLength !== null && window.history.length === spot.historyLength);
 }
 
 /** Say we're heading back to the list, so it puts its scroll back. */
