@@ -1,12 +1,12 @@
 {
-  "pages": 100,
+  "pages": 96,
   "trim": "8 x 10 in",
   "bleed": true,
   "ink": "Premium color, white paper",
   "cover": {
-    "width_in": 16.485,
+    "width_in": 16.475,
     "height_in": 10.25,
-    "spine_in": 0.235
+    "spine_in": 0.225
   },
   "ai_generated_recipes": []
 }
