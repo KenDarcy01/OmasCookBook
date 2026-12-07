@@ -8,7 +8,7 @@ import { AiPicture } from "@/components/AiPicture";
 import { CookMode } from "@/components/CookMode";
 import { RecipeImage } from "@/components/RecipeImage";
 import { canChange, deleteRecipe, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
-import { listHref, listIsBehind, markReturningToList } from "@/lib/listReturn";
+import { arrivedFromList, listHref, listIsBehind, markReturningToList } from "@/lib/listReturn";
 import { shareRecipe } from "@/lib/share";
 import { formatMinutes, type Recipe } from "@/lib/recipe";
 
@@ -25,7 +25,7 @@ function BackButton({ slug }: { slug: string }) {
         // Either way the list shows straight from memory and scrolls back to where it was.
         markReturningToList();
         if (listIsBehind(slug)) router.back();
-        else router.push(listHref());
+        else router.push(listHref(), { scroll: false }); // the list puts its own scroll back
       }}
     >
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -146,6 +146,9 @@ export function RecipeView() {
   }
 
   // The browser's own back (or a swipe back) should land in the same spot in the list too.
+  useEffect(() => {
+    arrivedFromList(slug);
+  }, [slug]);
   useEffect(() => {
     const onPop = () => markReturningToList();
     window.addEventListener("popstate", onPop);

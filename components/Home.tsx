@@ -61,12 +61,9 @@ export function Home() {
     return () => clearTimeout(t);
   }, [recipes]);
 
-  // The big picture at the top is the newest of Oma's own recipes (AI-written ones aren't "from Oma").
-  // The list runs oldest first, so look from the end.
-  const newestFirst = recipes ? [...recipes].reverse() : null;
-  const featured = newestFirst && !category
-    ? (newestFirst.find((r) => r.photo_path && !r.ai_generated) ?? newestFirst.find((r) => r.photo_path) ?? newestFirst[0])
-    : undefined;
+  // The big picture at the top is the first recipe in the list (oldest first, the order they were added),
+  // so the page reads top to bottom in one order.
+  const featured = recipes && !category ? (recipes.find((r) => r.photo_path) ?? recipes[0]) : undefined;
   const rest = (recipes ?? []).filter((r) => r !== featured);
 
   return (
@@ -88,7 +85,7 @@ export function Home() {
         <Link href={recipeHref(featured.slug)} className="hero" onClick={() => rememberListSpot(key, featured.slug)}>
           <RecipeImage recipe={featured} priority />
           <div className="over">
-            <span className="tag">{featured.ai_generated ? "Newest recipe" : "Latest from Oma"}</span>
+            <span className="tag">{featured.ai_generated ? "First recipe" : "First from Oma"}</span>
             <b>{featured.title}</b>
             <span style={{ opacity: 0.85, fontSize: 14 }}>
               {[featured.season, formatMinutes(featured.total_minutes), featured.yield_amount && `${featured.yield_amount} ${featured.yield_unit ?? ""}`]
