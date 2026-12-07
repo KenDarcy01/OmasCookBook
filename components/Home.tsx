@@ -50,7 +50,7 @@ export function Home() {
           </p>
           <h1>Oma&apos;s Cookbook</h1>
         </div>
-        <p className="hand" style={{ fontSize: 24, margin: 0, maxWidth: 360 }}>The bakes, the puddings and the Sunday dinners.</p>
+        <p className="hand" style={{ fontSize: 24, margin: 0, maxWidth: 360 }}>The cakes, the bakes and the desserts.</p>
       </div>
 
       {/* Admins can ask for a new recipe right here: hold, talk, let go. */}

@@ -28,7 +28,7 @@ const Brief = z.object({
   image_prompt: z.string().describe("The full prompt for the image model, 60-140 words, one paragraph"),
 });
 
-const SYSTEM = `You write briefs for a food photographer. The photo goes at the top of a recipe in Oma's family cookbook: mostly Irish home cooking, bakes, puddings and Sunday dinners.
+const SYSTEM = `You write briefs for a food photographer. The photo goes at the top of a recipe in Oma's family cookbook: Irish home baking: cakes, bakes and desserts.
 
 From the recipe, work out exactly what the finished dish looks like: its shape, colour, texture, how it's cut or served, and what it's served in or on (a pie dish, a plate, a bowl, a cooling rack). Base it only on the ingredients and method given; don't add garnishes or sides the recipe doesn't suggest. A light, sensible touch from the recipe is fine (a jug of cream beside a tart that mentions it, a slice cut from a cake).
 

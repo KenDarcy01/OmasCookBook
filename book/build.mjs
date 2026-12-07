@@ -156,8 +156,11 @@ function interiorHtml(recipes) {
 /* contents */
 .contents h2 { font-size: 30pt; color: var(--plum); margin-bottom: .35in; }
 .contents h3 { font-size: 13pt; margin: .25in 0 .08in; color: var(--plum); }
+.contents .toc { column-count: 2; column-gap: .4in; }
+.contents .toc section { break-inside: avoid-column; }
+.contents .toc h3:first-child { margin-top: 0; }
 .contents ol { list-style: none; margin: 0; padding: 0; }
-.contents li { display: flex; align-items: baseline; font-size: 11pt; padding: .045in 0; }
+.contents li { display: flex; align-items: baseline; font-size: 9.5pt; padding: .035in 0; break-inside: avoid; }
 .contents li .dots { flex: 1; border-bottom: 1.5px dotted var(--line); margin: 0 .1in; transform: translateY(-3px); }
 .contents li .n { font-weight: 700; color: var(--plum); }
 
@@ -200,7 +203,7 @@ function interiorHtml(recipes) {
 .method.balanced { column-fill: balance; height: auto; max-height: var(--method-h, 7.5in); }
 .method ol { list-style: none; margin: 0; padding: 0; counter-reset: s var(--start, 0); }
 /* Grid, not an absolute number, so a step and its number can never land in different columns. */
-.method li { counter-increment: s; display: grid; grid-template-columns: .3in 1fr; font-size: 10.5pt; line-height: 1.5; margin-bottom: .1in; break-inside: avoid; }
+.method li { counter-increment: s; display: grid; grid-template-columns: .3in 1fr; font-size: var(--step-size, 10.5pt); line-height: 1.5; margin-bottom: .1in; break-inside: avoid; }
 .method li::before { content: counter(s); font-family: "Young Serif", serif; color: var(--plum); font-size: 11pt; }
 .tip { margin-top: .25in; background: var(--plum-soft); border-radius: 14px; padding: .16in .22in; break-inside: avoid; }
 .tip .label { font-size: 7.5pt; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--plum); }
@@ -297,8 +300,19 @@ const PAGINATE = String.raw`
       toc[toc.length - 1].recipes.push({ title: r.titleEsc, page: p.n });
       // Method pages: fill two columns, carry on to more pages, then Oma's tip at the end.
       let steps = r.steps.slice(), start = 0, first = true, tipLeft = !!r.tip;
+      // First try to fit the whole method and tip on one page, with slightly smaller type if needed.
+      let pre = page("method-page");
+      for (const size of [10.5, 10, 9.5]) {
+        pre.body.innerHTML = '<div class="running">' + r.titleEsc + '</div><div class="method balanced"><h3>Method</h3><ol>' + steps.map((x) => "<li>" + x.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]) + "</li>").join("") + "</ol>" + (r.tip ? '<div class="tip"><div class="label">' + r.tipLabel + '</div><div class="hand">' + r.tip + "</div></div>" : "") + "</div>";
+        const box = pre.body.querySelector(".method");
+        box.style.setProperty("--method-h", (pre.body.clientHeight - pre.body.querySelector(".running").offsetHeight - 18) + "px");
+        box.style.setProperty("--step-size", size + "pt");
+        box.classList.remove("balanced");
+        if (box.scrollWidth <= box.clientWidth + 1) { box.classList.add("balanced"); if (box.scrollWidth > box.clientWidth + 1) box.classList.remove("balanced"); folio(pre, ""); steps = []; tipLeft = false; first = false; pre = null; break; }
+      }
       while (steps.length || tipLeft || first) {
-        const m = page("method-page");
+        const m = pre || page("method-page");
+        pre = null;
         m.body.innerHTML = '<div class="running">' + r.titleEsc + (first ? "" : " · continued") + '</div><div class="method">' + (first ? "<h3>Method</h3>" : "") + '<ol></ol></div>';
         const box = m.body.querySelector(".method");
         const ol = box.querySelector("ol");
@@ -332,10 +346,11 @@ const PAGINATE = String.raw`
   while (pages.length < minPages || pages.length % 2) notes();
   // Contents, now that page numbers are known.
   for (const p of contents) {
-    let html = "<h2>Contents</h2>";
+    let html = '<h2>Contents</h2><div class="toc">';
     for (const c of toc) {
-      html += '<h3>' + c.name + '</h3><ol>' + c.recipes.map((r) => '<li><span>' + r.title + '</span><span class="dots"></span><span class="n">' + r.page + '</span></li>').join("") + "</ol>";
+      html += '<section><h3>' + c.name + '</h3><ol>' + c.recipes.map((r) => '<li><span>' + r.title + '</span><span class="dots"></span><span class="n">' + r.page + '</span></li>').join("") + "</ol></section>";
     }
+    html += "</div>";
     p.body.innerHTML = html;
     if (p.body.scrollHeight > p.body.clientHeight + 1) console.warn("contents overflow: split it");
   }
@@ -344,7 +359,8 @@ const PAGINATE = String.raw`
 })`;
 
 // ---------- main ----------
-const recipes = await loadRecipes();
+// book.json categoryOf can place a recipe in a different chapter for the book only.
+const recipes = (await loadRecipes()).map((r) => ({ ...r, category: (book.categoryOf || {})[r.slug] || r.category }));
 console.log(`${recipes.length} recipes`);
 const photos = {};
 for (const r of recipes) photos[r.slug] = await photoFile(r);

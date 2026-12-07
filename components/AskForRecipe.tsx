@@ -147,7 +147,7 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
       <div className="ask">
         <h2>What are you making?</h2>
         <p className="small" style={{ margin: 0 }}>
-          Hold the button and say it, like &ldquo;I&apos;m making a beef stew for six&rdquo;. Let go when you&apos;re done and the new recipe goes
+          Hold the button and say it, like &ldquo;I&apos;m making an apple crumble for six&rdquo;. Let go when you&apos;re done and the new recipe goes
           straight into the cookbook. You can change it after.
         </p>
         {working ? (

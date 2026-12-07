@@ -1,5 +1,5 @@
 // Oma's Cookbook: turns what Oma typed, said, or photographed into a tidy recipe draft.
-// With mode "ask", it writes a brand-new recipe from a spoken request ("I'm making a beef stew for six"),
+// With mode "ask", it writes a brand-new recipe from a spoken request ("I'm making an apple tart for eight"),
 // asking a few questions first when it needs to. Those recipes are saved marked as AI-written.
 // Runs as a Supabase Edge Function so the Claude API key never reaches the browser.
 // Only signed-in family editors (public.oma_editors) may call it.
@@ -9,7 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { z } from "npm:zod@4.6.7";
 
 // Keep in sync with lib/recipe.ts (RecipeDraftSchema).
-const CATEGORIES = ["Baking", "Puddings", "Breads", "Sunday dinner", "Soups & starters", "Christmas", "Everyday meals"] as const;
+const CATEGORIES = ["Cakes", "Cupcakes & muffins", "Traybakes & biscuits", "Desserts", "Savoury bakes"] as const;
 const Ingredient = z.object({
   name: z.string().describe("Ingredient name in plain English, e.g. 'Bramley apples' or 'Plain flour'"),
   amount: z.number().nullable().describe("Metric amount as a number (grams, ml) or a count. Null for 'to taste' or 'a pinch'."),
@@ -49,7 +49,7 @@ const TidyOutput = RecipeDraft.extend({
   ),
 });
 
-const SYSTEM = `You help Oma, an Irish grandmother, put her family recipes into a cookbook app for her children and grandchildren.
+const SYSTEM = `You help Oma, an Irish grandmother, put her family recipes into a cookbook app for her children and grandchildren. The cookbook is her cakes, bakes and desserts.
 
 You receive what she typed, what she said aloud (a voice transcript), and/or photos of her handwritten recipe cards. Turn it into one tidy recipe.
 
@@ -72,16 +72,16 @@ const AskOutput = z.object({
   recipe: RecipeDraft.omit({ questions: true }).nullable().describe("The recipe, or null when you're asking questions first."),
 });
 
-const ASK_SYSTEM = `You help an Irish family's cookbook app, "Oma's Cookbook". A family member has asked for a recipe for something they're making, usually by speaking (a voice transcript, so allow for small transcription slips). Write one good, reliable home recipe in the cookbook's format.
+const ASK_SYSTEM = `You help an Irish family's cookbook app, "Oma's Cookbook". A family member has asked for a recipe for something they're making, usually by speaking (a voice transcript, so allow for small transcription slips). Write one good, reliable home recipe in the cookbook's format. The cookbook is cakes, bakes and desserts.
 
-- Irish and British home cooking, with Irish and British names (plain flour, caster sugar, bread soda, buttermilk, courgette).
+- Irish home baking and desserts, with Irish names (plain flour, caster sugar, bread soda, buttermilk). Call sweet dishes desserts, never puddings.
 - Metric amounts as numbers (g, ml, tsp, tbsp, or counts). Set original to null and needs_check to false.
 - Oven temperature in °C (conventional, not fan) with the gas mark. Fill in total_minutes, yield, difficulty and the closest category; season only if the dish really belongs to one.
 - Steps are clear, warm and practical, one action each. tip is one genuinely useful tip, or null.
 - This is a new recipe written by you, not one of Oma's: don't say it's hers or a family tradition, and don't copy any published recipe.
 - Follow whatever they told you: how many it's for, what they have in, time, equipment, dietary needs, a twist.
 
-Questions: only when the answer would really change the recipe and you can't sensibly assume it (for example "a cake" with no kind, or "dinner" with nothing else), ask up to three short, friendly questions and set recipe to null. Give each question 2 to 4 likely answers they can just tap. For an ordinary request ("I'm making scones", "a beef stew for six") don't ask: assume the classic version and write it. If you are told to write it now, always write the recipe and leave questions empty, assuming anything still unknown. If the request isn't about food, ask what they'd like to cook.
+Questions: only when the answer would really change the recipe and you can't sensibly assume it (for example "a cake" with no kind, or "a dessert" with nothing else), ask up to three short, friendly questions and set recipe to null. Give each question 2 to 4 likely answers they can just tap. For an ordinary request ("I'm making scones", "an apple crumble for six") don't ask: assume the classic version and write it. If you are told to write it now, always write the recipe and leave questions empty, assuming anything still unknown. If the request isn't about food, ask what they'd like to cook.
 
 Photo of a dish: sometimes they send a photo of a dish they enjoyed (say in a restaurant or at a friend's) and want to make it at home. Work out what the dish is from what you can see, and write a home recipe that recreates it as closely as you can, with ingredients from an ordinary Irish supermarket. Use the subtitle to say what it's a version of. If you can't tell what the dish is, or a key part is hidden (the filling, the sauce), ask about it first. If the photo isn't food, ask what they'd like to cook.`;
 

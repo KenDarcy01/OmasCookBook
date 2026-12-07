@@ -1,26 +1,24 @@
 {
   "title": "Oma's Cookbook",
-  "subtitle": "Family favourites, cakes and puddings from Oma's kitchen",
+  "subtitle": "Family favourite cakes, bakes and desserts from Oma's kitchen",
   "author": "Oma",
   "year": 2026,
   "dedication": "For my children and grandchildren, who licked the bowls.",
   "intro": [
-    "These are the recipes from my old handwritten book: the cakes for birthdays, the puddings for Sundays, and the dinners that brought everyone round the table.",
+    "These are the recipes from my old handwritten book: the cakes for birthdays, the traybakes for visitors, and the desserts that kept everyone at the table that bit longer.",
     "Some came from my own mother, some from friends, and some I worked out myself over many years of baking. I have written them the way I make them, with a few notes in the margins.",
     "Don't worry if yours doesn't look like the picture. Make it with love and it will taste right."
   ],
   "blurb": [
-    "Oma's Cookbook gathers the recipes from Oma's well-loved, handwritten kitchen notebook: rich chocolate cakes, coffee and walnut bakes, trifles and a proper Sunday roast.",
+    "Oma's Cookbook gathers the recipes from Oma's well-loved, handwritten kitchen notebook: rich chocolate cakes, coffee and walnut bakes, biscuit cakes, trifles and more.",
     "Every recipe has metric amounts, oven temperatures with gas marks, clear step-by-step methods and Oma's own tips from the margins."
   ],
   "chapters": {
-    "Baking": "Cakes, buns and bakes for birthdays and Sunday visits",
-    "Puddings": "Something sweet after dinner",
-    "Breads": "Soda bread and other loaves",
-    "Sunday dinner": "The big meal of the week",
-    "Soups & starters": "To start",
-    "Christmas": "Festive baking",
-    "Everyday meals": "Weeknight dinners"
+    "Cakes": "For birthdays, Sunday visits and any excuse at all",
+    "Cupcakes & muffins": "Little ones, for lunchboxes and the cake tin",
+    "Traybakes & biscuits": "Cut into squares and gone by teatime",
+    "Desserts": "Something sweet to finish",
+    "Savoury bakes": "For when the family wants something savoury"
   },
   "coverPhoto": "red-velvet-cake",
   "minPages": 44,
@@ -31,9 +29,50 @@
     "coffee-walnut-cupcakes",
     "upside-down-caramel-banana-cake",
     "chocolate-eclairs",
-    "roast-beef-sunday-dinner"
+    "chocolate-and-salted-caramel-loaf-cake"
   ],
-  "kicker": "Cakes · Puddings · Sunday dinners",
+  "kicker": "Cakes · Bakes · Desserts",
   "backTitle": "From Oma's kitchen to yours",
-  "coverQuote": "Make it with love and it will taste right."
+  "coverQuote": "Make it with love and it will taste right.",
+  "categoryOf": {
+    "chocolate-and-salted-caramel-loaf-cake": "Cakes",
+    "chocolate-fudge-frosting": "Cakes",
+    "chocolate-tiramisu-cake": "Cakes",
+    "moist-chocolate-cake": "Cakes",
+    "red-velvet-cake": "Cakes",
+    "ultimate-chocolate-gateau": "Cakes",
+    "upside-down-caramel-banana-cake": "Cakes",
+    "walnut-coffee-cake": "Cakes",
+    "madeleines": "Cakes",
+    "banana-nut-muffins": "Cupcakes & muffins",
+    "coffee-walnut-cupcakes": "Cupcakes & muffins",
+    "kinder-bueno-cupcakes": "Cupcakes & muffins",
+    "lemon-blueberry-muffins": "Cupcakes & muffins",
+    "master-muffins": "Cupcakes & muffins",
+    "white-chocolate-raspberry-muffins": "Cupcakes & muffins",
+    "chocolate-brownies": "Traybakes & biscuits",
+    "crunchie-chocolate-biscuit-cake": "Traybakes & biscuits",
+    "mini-egg-chocolate-biscuit-cake-2": "Traybakes & biscuits",
+    "easter-chocolate-cornflake-nests": "Traybakes & biscuits",
+    "no-bake-granola-bar-bites": "Traybakes & biscuits",
+    "oatmeal-coconut-cookies": "Traybakes & biscuits",
+    "gingerbread-men": "Traybakes & biscuits",
+    "reindeer-rice-krispie-treats": "Traybakes & biscuits",
+    "apple-turnovers": "Desserts",
+    "chocolate-eclairs": "Desserts",
+    "meringue-kisses": "Desserts",
+    "baked-chocolate-raspberry-tart": "Desserts",
+    "blackberry-meringue-roulade": "Desserts",
+    "large-party-pavlova": "Desserts",
+    "lemon-meringue-pie": "Desserts",
+    "oreo-fudge-ice-cream-sandwich-cake": "Desserts",
+    "salted-caramel-sauce": "Desserts",
+    "sticky-toffee-pudding": "Desserts",
+    "tiramisu-trifle": "Desserts",
+    "pancakes": "Desserts",
+    "garlic-dough-balls": "Savoury bakes",
+    "pepperoni-mozzarella-camembert-wreath": "Savoury bakes",
+    "mini-deep-dish-pizzas": "Savoury bakes",
+    "quiche-lorraine": "Savoury bakes"
+  }
 }

@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Oma's Cookbook",
     short_name: "Oma's Cookbook",
-    description: "Oma's family recipes: the bakes, the puddings and the Sunday dinners.",
+    description: "Oma's family recipes: her cakes, bakes and desserts.",
     id: "/recipes/",
     start_url: "/recipes/",
     scope: "/",

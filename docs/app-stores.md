@@ -69,22 +69,22 @@ Nothing else of CoachSmart's is touched: Oma's Cookbook is a separate app in tha
 
 **Name:** Oma's Cookbook
 **Subtitle (iOS, 30 characters):** Family recipes, from Oma's book
-**Short description (Play, 80 characters):** Oma's family recipes: the bakes, the puddings and the Sunday dinners.
+**Short description (Play, 80 characters):** Oma's family recipes: her cakes, bakes and desserts.
 
 **Description:**
 
 > Oma's Cookbook brings a much-loved family recipe book to your phone.
 >
-> For years Oma has kept her favourite recipes in a handwritten book: the cakes and tarts, the puddings, the breads, the soups and the Sunday dinners that the family grew up on. Now every one of them is here, written out clearly with ingredients and method, and photographed so you know what you're aiming for.
+> For years Oma has kept her favourite recipes in a handwritten book: the cakes, the tarts, the traybakes and the desserts that the family grew up on. Now every one of them is here, written out clearly with ingredients and method, and photographed so you know what you're aiming for.
 >
-> • Browse by category: baking, puddings, breads, dinners and more
+> • Browse by category: cakes, cupcakes and muffins, traybakes and biscuits, desserts and savoury bakes
 > • Large, easy-to-read text with step-by-step methods
 > • Recipes you've opened stay on your phone, so they're there in the kitchen even without a signal
 > • No account needed to read the recipes, and no ads
 >
 > New recipes are added by the family as Oma's pages are copied out, so the book keeps growing.
 
-**Keywords (iOS, 100 characters):** recipes,family,cookbook,baking,desserts,puddings,Irish,traditional,home cooking,cakes,bread,dinner
+**Keywords (iOS, 100 characters):** recipes,family,cookbook,baking,desserts,cakes,traybakes,Irish,traditional,home baking,tarts,biscuits
 **Category:** Food & Drink (secondary: Lifestyle)
 **Age rating:** 4+ / Everyone. In Apple's questionnaire answer None / No to everything (a few recipes use Guinness or brandy as an ingredient; that's cooking, not depicting drinking, so Alcohol stays None): no violence, mature themes, gambling, medical, alcohol, user-generated content shared with other users, messaging, web browsing or purchases. (Recipes are only written by family admins; the public can't post.)
 **Price:** free (decided 2 Dec 2026). No in-app purchases, no ads.
