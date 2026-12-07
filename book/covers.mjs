@@ -18,7 +18,6 @@ export function coverHtml(style, { book, recipes, photos, pages, trimW, trimH, b
   const hero = photos[book.coverPhoto] || photos[withPhoto[0]?.slug];
   const others = withPhoto.filter((r) => r.slug !== book.coverPhoto);
   const featured = pick(book.coverPhotos || []).concat(others.map((r) => photos[r.slug])).filter((v, i, a) => a.indexOf(v) === i);
-  const count = recipes.length;
   const spineText = pages >= 80; // KDP only allows spine text from 80 pages up
   const S = (o) => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(";");
 
@@ -90,11 +89,8 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .lock .omas { font-size: 104pt; line-height: .8; color: #f3c853; transform: rotate(-5deg); text-shadow: 0 3px 18px #0007; display: block; margin-bottom: -.08in; }
 .lock h1 { margin: 0; font-size: 64pt; line-height: 1; letter-spacing: .02em; text-shadow: 0 3px 22px #0008; }
 .lock .tag { margin-top: .18in; font-size: 10pt; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: #fffaf2e6; }
-.foot { position: absolute; left: .6in; right: ${0.6 + bleed}in; bottom: ${bleed + 0.5}in; display: flex; align-items: flex-end; justify-content: space-between; color: #fffaf2; }
-.foot .n { font-size: 11pt; font-weight: 600; letter-spacing: .06em; max-width: 4in; line-height: 1.4; text-shadow: 0 1px 8px #0008; }
-.seal { width: 1.35in; height: 1.35in; border-radius: 50%; background: #7a2e5a; display: grid; place-items: center; text-align: center; color: #fffaf2; box-shadow: 0 0 0 3px #f3c853, 0 8px 20px #0006; transform: rotate(8deg); }
-.seal b { display: block; font-family: "Young Serif", serif; font-weight: 400; font-size: 26pt; line-height: 1; color: #f3c853; }
-.seal span { font-size: 7.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.foot { position: absolute; left: .6in; right: ${0.6 + bleed}in; bottom: ${bleed + 0.5}in; text-align: center; color: #fffaf2; }
+.foot .n { font-size: 13pt; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-shadow: 0 1px 8px #0008; }
 .spine { background: #241820; color: #f3c853; }
 .back { background: #241820; color: #f4ebe0; }
 .back .in { position: absolute; left: ${bleed + 0.6}in; right: .6in; top: ${bleed + 0.65}in; }
@@ -110,7 +106,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
       <div class="hand q">“${esc(quote)}”</div></div><div class="site">omascookbook.app</div>`;
     const front = `<div class="ph big" style="background-image:url('${hero}')"></div><div class="shade"></div>
       <div class="lock"><span class="hand omas">${esc(book.author)}'s</span><h1 class="serif">Cookbook</h1><div class="tag">${esc(book.kicker || "Cakes · Bakes · Desserts")}</div></div>
-      <div class="foot"><div class="n">${esc(book.subtitle)}</div><div class="seal"><div><b>${count}</b><span>family<br>recipes</span></div></div></div>`;
+      <div class="foot"><div class="n">${esc(book.subtitle)}</div></div>`;
     return { html: doc(css, back, front), W, H };
   }
 
