@@ -4,6 +4,11 @@ name: Print book (KDP)
 # Download them from the run's "kdp-book" artifact. Run it from Actions → Print book → Run workflow.
 on:
   workflow_dispatch:
+    inputs:
+      commit_sample:
+        description: Commit the output to book/sample/ on this branch
+        type: boolean
+        default: false
   push:
     branches: ["claude/**"]
     paths: ["book/**", ".github/workflows/book.yml"]
@@ -32,10 +37,10 @@ jobs:
             book/out/kdp.json
             book/out/preview/
           retention-days: 30
-      # On claude/* branches, also commit the files to book/sample/ so they can be fetched with git
-      # (artifact downloads are blocked from the Claude sandbox). Squash-merge and delete them before main.
+      # Optionally commit the files to book/sample/ so they can be fetched with git (artifact downloads
+      # are blocked from the Claude sandbox). Never on main.
       - name: Commit sample to the branch
-        if: github.event_name == 'push'
+        if: inputs.commit_sample && github.ref != 'refs/heads/main'
         run: |
           rm -rf book/sample && mkdir -p book/sample && cp -r book/out/*.pdf book/out/kdp.json book/out/preview book/sample/
           git config user.name "github-actions[bot]"
