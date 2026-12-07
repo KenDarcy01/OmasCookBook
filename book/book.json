@@ -22,6 +22,18 @@
     "Christmas": "Festive baking",
     "Everyday meals": "Weeknight dinners"
   },
-  "coverPhoto": "chocolate-tiramisu-cake",
-  "minPages": 44
+  "coverPhoto": "red-velvet-cake",
+  "minPages": 44,
+  "coverStyle": "notebook",
+  "coverPhotos": [
+    "tiramisu-trifle",
+    "ultimate-chocolate-gateau",
+    "coffee-walnut-cupcakes",
+    "upside-down-caramel-banana-cake",
+    "chocolate-eclairs",
+    "roast-beef-sunday-dinner"
+  ],
+  "kicker": "Cakes · Puddings · Sunday dinners",
+  "backTitle": "From Oma's kitchen to yours",
+  "coverQuote": "Make it with love and it will taste right."
 }

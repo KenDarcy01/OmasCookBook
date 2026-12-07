@@ -10,6 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { coverHtml, COVER_STYLES } from "./covers.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -342,48 +343,6 @@ const PAGINATE = String.raw`
   return pages.length;
 })`;
 
-// ---------- cover ----------
-function coverHtml(pages, recipes, photos) {
-  const spine = pages * SPINE_PER_PAGE;
-  const W = 2 * TRIM_W + spine + 2 * BLEED, H = TRIM_H + 2 * BLEED;
-  const front = photos[book.coverPhoto] || Object.values(photos).find(Boolean);
-  const back = recipes.filter((r) => r.slug !== book.coverPhoto && photos[r.slug]).slice(0, 4);
-  const css = `${BASE_CSS}
-@page { size: ${W}in ${H}in; margin: 0; }
-.cover { position: relative; width: ${W}in; height: ${H}in; background: var(--plum); overflow: hidden; }
-.front { position: absolute; top: 0; bottom: 0; right: 0; width: ${TRIM_W + BLEED}in; }
-.back { position: absolute; top: 0; bottom: 0; left: 0; width: ${TRIM_W + BLEED}in; background: var(--paper); }
-.spine { position: absolute; top: 0; bottom: 0; left: ${TRIM_W + BLEED}in; width: ${spine}in; background: var(--plum); }
-.front .photo { position: absolute; inset: 0 0 3.7in 0; background: var(--sand) center/cover; }
-.front .band { position: absolute; left: 0; right: 0; bottom: 0; height: 3.7in; background: var(--plum); color: #fff; padding: .45in ${0.6 + BLEED}in 0 .7in; }
-.front .band::before { content: ""; position: absolute; left: 0; right: 0; top: -.09in; height: .09in; background: var(--butter); }
-.front h1 { font-size: 58pt; line-height: 1; }
-.front .sub { font-size: 14pt; margin-top: .18in; opacity: .9; max-width: 5.6in; line-height: 1.35; }
-.front .hand { color: var(--butter); font-size: 40pt; margin-top: .25in; }
-.back .inner { position: absolute; top: ${BLEED + 0.7}in; left: ${BLEED + 0.65}in; right: .65in; bottom: ${BLEED + 0.6}in; }
-.back h2 { font-size: 24pt; color: var(--plum); line-height: 1.15; }
-.back p { font-size: 11.5pt; line-height: 1.6; margin: .15in 0 0; }
-.back .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .12in; margin-top: .35in; }
-.back .grid div { aspect-ratio: 4 / 3; border-radius: 10px; background: var(--sand) center/cover; }
-.back .grid span { display: block; font-size: 8.5pt; color: var(--muted); margin-top: .04in; }
-.back .barcode { position: absolute; right: 0; bottom: 0; width: 2in; height: 1.2in; background: #fff; }
-.back .site { position: absolute; left: 0; bottom: .25in; font-size: 10pt; font-weight: 700; color: var(--plum); }
-`;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="cover">
-  <div class="back"><div class="inner">
-    <h2>${esc(book.title)}</h2>
-    ${book.blurb.map((p) => `<p>${esc(p)}</p>`).join("")}
-    <div class="grid">${back.map((r) => `<figure style="margin:0"><div style="background-image:url('${photos[r.slug]}')"></div><span>${esc(r.title)}</span></figure>`).join("")}</div>
-    <div class="site">omascookbook.app</div>
-    <div class="barcode" title="KDP prints the barcode here"></div>
-  </div></div>
-  <div class="spine"></div>
-  <div class="front"><div class="photo" style="background-image:url('${front ?? ""}')"></div>
-    <div class="band"><h1>${esc(book.title)}</h1><div class="sub">${esc(book.subtitle)}</div><div class="hand">${esc(book.author)}</div></div>
-  </div></div></body></html>`;
-  return { html, W, H, spine };
-}
-
 // ---------- main ----------
 const recipes = await loadRecipes();
 console.log(`${recipes.length} recipes`);
@@ -426,15 +385,23 @@ const sections = await page.$$("section.page");
 const want = [0, 4, 5, 6, ...Array.from({ length: Math.min(6, sections.length - 7) }, (_, i) => 7 + i)];
 for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path.join(OUT, "preview", `page-${String(i + 1).padStart(2, "0")}.png`) });
 
-const cover = coverHtml(pageCount, recipes, photos);
-const coverFile = path.join(OUT, "cover.html");
-await writeFile(coverFile, cover.html);
-await page.setViewportSize({ width: Math.round(cover.W * 96), height: Math.round(cover.H * 96) });
-await page.goto(pathToFileURL(coverFile).href);
-await page.evaluate("document.fonts.ready");
-await page.waitForLoadState("networkidle");
-await page.pdf({ path: path.join(OUT, "cover.pdf"), width: `${cover.W}in`, height: `${cover.H}in`, printBackground: true, preferCSSPageSize: true });
-await page.screenshot({ path: path.join(OUT, "preview", "cover.png") });
-console.log(`cover.pdf: ${cover.W.toFixed(3)} x ${cover.H} in, spine ${cover.spine.toFixed(3)} in`);
+// Covers: the chosen style as cover.pdf, and every style as a preview to compare.
+const spine = pageCount * SPINE_PER_PAGE;
+let cover;
+for (const style of COVER_STYLES) {
+  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: TRIM_W, trimH: TRIM_H, bleed: BLEED, spine, fontsCss: FONTS });
+  const file = path.join(OUT, `cover-${style}.html`);
+  await writeFile(file, c.html);
+  await page.setViewportSize({ width: Math.round(c.W * 96), height: Math.round(c.H * 96) });
+  await page.goto(pathToFileURL(file).href);
+  await page.evaluate("document.fonts.ready");
+  await page.waitForLoadState("networkidle");
+  await page.screenshot({ path: path.join(OUT, "preview", `cover-${style}.png`) });
+  if (style === (book.coverStyle || COVER_STYLES[0])) {
+    await page.pdf({ path: path.join(OUT, "cover.pdf"), width: `${c.W}in`, height: `${c.H}in`, printBackground: true, preferCSSPageSize: true });
+    cover = { ...c, spine, style };
+  }
+}
+console.log(`cover.pdf (${cover.style}): ${cover.W.toFixed(3)} x ${cover.H} in, spine ${spine.toFixed(3)} in`);
 await writeFile(path.join(OUT, "kdp.json"), JSON.stringify({ pages: pageCount, trim: `${TRIM_W} x ${TRIM_H} in`, bleed: true, ink: "Premium color, white paper", cover: { width_in: +cover.W.toFixed(3), height_in: cover.H, spine_in: +cover.spine.toFixed(3) }, ai_generated_recipes: recipes.filter((r) => r.ai_generated).map((r) => r.title) }, null, 2));
 await browser.close();
