@@ -11,6 +11,12 @@ on:
   pull_request:
     paths-ignore: ["landing/**", "supabase/**", "docs/**", "**.md"]
   workflow_dispatch:
+    inputs:
+      targets:
+        description: Which apps to build and upload
+        type: choice
+        options: [both, ios, android]
+        default: both
 
 concurrency:
   group: apps-${{ github.ref }}
@@ -19,6 +25,7 @@ concurrency:
 jobs:
   ios:
     name: iOS build (unsigned)
+    if: github.event_name != 'workflow_dispatch' || inputs.targets != 'android'
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -53,7 +60,7 @@ jobs:
 
   testflight:
     name: iOS upload to TestFlight
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.targets != 'android'
     runs-on: macos-latest
     timeout-minutes: 60
     env:
@@ -129,13 +136,14 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             | tail -n 60
-          echo "Uploaded build ${{ github.run_number }} (version 1.0). It shows in TestFlight after Apple finishes processing, usually 5-30 minutes." >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded build ${{ github.run_number }} (version 1.0.1). It shows in TestFlight after Apple finishes processing, usually 5-30 minutes." >> "$GITHUB_STEP_SUMMARY"
       - name: Remove the API key
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"
 
   android:
     name: Android build (unsigned)
+    if: github.event_name != 'workflow_dispatch' || inputs.targets != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -165,7 +173,7 @@ jobs:
 
   play:
     name: Android upload to Google Play (internal testing)
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.targets != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -210,7 +218,7 @@ jobs:
           rm -f "$ANDROID_KEYSTORE_FILE"
           AAB=app/build/outputs/bundle/release/app-release.aab
           jarsigner -verify "$AAB" > /dev/null || { echo "::error::The bundle is not signed"; exit 1; }
-          echo "Signed Android bundle, version 1.0 (${{ github.run_number }})." >> "$GITHUB_STEP_SUMMARY"
+          echo "Signed Android bundle, version 1.0.1 (${{ github.run_number }})." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: steps.secrets.outputs.sign == 'true'
         with:
