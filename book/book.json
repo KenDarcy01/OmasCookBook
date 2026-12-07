@@ -74,5 +74,7 @@
     "pepperoni-mozzarella-camembert-wreath": "Savoury bakes",
     "mini-deep-dish-pizzas": "Savoury bakes",
     "quiche-lorraine": "Savoury bakes"
-  }
+  },
+  "coverArtPrompt": "A realistic, appetising, natural-light photograph for the front cover of a family baking cookbook, portrait framing. A homemade two-layer red velvet cake with smooth cream cheese frosting, topped with chocolate-dipped strawberries and red velvet crumbs, one slice cut out to show the deep red sponge, on a white cake stand. It sits on a worn wooden table with a linen cloth in a warm Irish farmhouse kitchen, soft window light from the side. The cake fills the lower two thirds of the frame; the top third is a calm, softly blurred dark kitchen background with plenty of empty space for a title. Shallow depth of field, rich but natural colour, homemade not restaurant plating. No people, hands, text, letters, labels, logos or packaging.",
+  "coverImage": "book/art/cover.jpg"
 }

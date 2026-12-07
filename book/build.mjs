@@ -365,6 +365,8 @@ const recipes = (await loadRecipes()).map((r) => ({ ...r, category: (book.catego
 console.log(`${recipes.length} recipes`);
 const photos = {};
 for (const r of recipes) photos[r.slug] = await photoFile(r);
+// A print-resolution cover photo (book/cover-art.mjs), if one has been made, replaces the hero's app picture.
+if (book.coverImage && (await exists(path.join(ROOT, book.coverImage)))) photos[book.coverPhoto] = pathToFileURL(path.join(ROOT, book.coverImage)).href;
 
 const { css, blocks, cats } = interiorHtml(recipes);
 const chapters = cats.map((name) => ({ name, recipes: recipes.filter((r) => r.category === name).sort((a, b) => a.title.localeCompare(b.title)) }));
