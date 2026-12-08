@@ -152,7 +152,11 @@ function interiorHtml(recipes) {
 .intro .sign { font-size: 30pt; margin-top: .2in; }
 .dedication .body { display: flex; align-items: center; justify-content: center; text-align: center; }
 .dedication .hand { font-size: 28pt; max-width: 4.5in; line-height: 1.2; }
+.dedication .hand { white-space: pre-line; }
 .dedication .hand.long { font-size: 21pt; max-width: 5.2in; line-height: 1.25; }
+.dedication .hand.letter { font-size: 16.5pt; max-width: 5.6in; line-height: 1.22; text-align: left; }
+.letter-page .body { align-items: flex-start; padding-top: 0.6in; }
+.letter-page .hand.letter { font-size: 19pt; max-width: 5.8in; line-height: 1.25; }
 
 /* contents */
 .contents h2 { font-size: 30pt; color: var(--plum); margin-bottom: .35in; }
@@ -228,8 +232,23 @@ function interiorHtml(recipes) {
     <p>Oven temperatures are for conventional ovens. For a fan oven, turn the heat down by 20°C. Always check that ingredients are suitable for anyone with allergies.</p>
     <p>Recipes, an app and more at omascookbook.app</p>
     <p>Independently published</p>` });
-  blocks.push({ kind: "dedication", html: `<div class="hand${book.dedication.length > 120 ? " long" : ""}">${esc(book.dedication)}</div>` });
-  blocks.push({ kind: "blank" });
+  if (book.dedication.length > 1100) {
+    // A long letter: split it at the paragraph break nearest the middle and use the
+    // page after it (normally blank) for the rest, so it stays at a readable size.
+    const paras = book.dedication.split(/\n\n/);
+    let best = 1, bestDiff = Infinity, run = 0;
+    for (let i = 0; i < paras.length - 1; i++) {
+      run += paras[i].length;
+      const diff = Math.abs(run - book.dedication.length / 2);
+      if (diff < bestDiff) { bestDiff = diff; best = i + 1; }
+    }
+    for (const part of [paras.slice(0, best), paras.slice(best)]) {
+      blocks.push({ kind: "dedication letter-page", html: `<div class="hand letter">${esc(part.join("\n\n"))}</div>` });
+    }
+  } else {
+    blocks.push({ kind: "dedication", html: `<div class="hand${book.dedication.length > 500 ? " letter" : book.dedication.length > 120 ? " long" : ""}">${esc(book.dedication)}</div>` });
+    blocks.push({ kind: "blank" });
+  }
   blocks.push({ kind: "contents" }); // filled in after pagination
   blocks.push({ kind: "intro", html: `<h2>A note from ${esc(book.author)}</h2>${book.intro.map((p) => `<p>${esc(p)}</p>`).join("")}<div class="hand sign">— ${esc(book.author)}</div>` });
   blocks.push({ kind: "kitchen", html: `
