@@ -3,7 +3,7 @@
   "subtitle": "Family favourite cakes, bakes and desserts from Oma's kitchen",
   "author": "Oma",
   "year": 2026,
-  "dedication": "For my children and grandchildren, who licked the bowls.",
+  "dedication": "To my son Ken, my favourite: the tallest, the cleverest and the best looking of my children. To you I am eternally grateful. As I make my way steadily into the twilight of my life, it becomes ever more obvious that you're the best of us. Take care of the others. Lord knows they need your help and guidance.",
   "intro": [
     "These are the recipes from my old handwritten book: the cakes for birthdays, the traybakes for visitors, and the desserts that kept everyone at the table that bit longer.",
     "Some came from my own mother, some from friends, and some I worked out myself over many years of baking. I have written them the way I make them, with a few notes in the margins.",
@@ -74,5 +74,7 @@
     "pepperoni-mozzarella-camembert-wreath": "Savoury bakes",
     "mini-deep-dish-pizzas": "Savoury bakes",
     "quiche-lorraine": "Savoury bakes"
-  }
+  },
+  "coverArtPrompt": "A realistic, appetising, natural-light photograph for the front cover of a family baking cookbook, portrait framing. A homemade two-layer red velvet cake with smooth cream cheese frosting, topped with chocolate-dipped strawberries and red velvet crumbs, one slice cut out to show the deep red sponge, on a white cake stand. It sits on a worn wooden table with a linen cloth in a warm Irish farmhouse kitchen, soft window light from the side. The cake fills the lower two thirds of the frame; the top third is a calm, softly blurred dark kitchen background with plenty of empty space for a title. Shallow depth of field, rich but natural colour, homemade not restaurant plating. No people, hands, text, letters, labels, logos or packaging.",
+  "coverImage": "book/art/cover.jpg"
 }
