@@ -152,6 +152,7 @@ function interiorHtml(recipes) {
 .intro .sign { font-size: 30pt; margin-top: .2in; }
 .dedication .body { display: flex; align-items: center; justify-content: center; text-align: center; }
 .dedication .hand { font-size: 28pt; max-width: 4.5in; line-height: 1.2; }
+.dedication .hand { white-space: pre-line; }
 .dedication .hand.long { font-size: 21pt; max-width: 5.2in; line-height: 1.25; }
 
 /* contents */
