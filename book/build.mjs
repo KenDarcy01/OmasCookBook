@@ -333,7 +333,8 @@ const PAGINATE = String.raw`
       // Shrink the photo until the title and ingredients fit under it.
       const head = p.el.querySelector(".head");
       let h = p.el.querySelector(".photo").getBoundingClientRect().height / 96;
-      const over = () => { const hb = head.getBoundingClientRect().bottom; return head.scrollHeight > head.clientHeight + 1 || [...head.querySelectorAll("li")].some((li) => li.getBoundingClientRect().bottom > hb + 1); };
+      // Keep 0.3 in spare: print can balance the two ingredient columns a line differently from screen.
+      const over = () => { const hb = head.getBoundingClientRect().bottom; return head.scrollHeight > head.clientHeight + 1 || [...head.querySelectorAll("li")].some((li) => li.getBoundingClientRect().bottom > hb - 29); };
       while (over() && h > 3.2) { h -= 0.1; p.el.style.setProperty("--photo-h", h.toFixed(2) + "in"); }
       if (over()) console.warn("ingredients overflow: " + r.title);
       folio(p, "");
@@ -358,7 +359,8 @@ const PAGINATE = String.raw`
         const ol = box.querySelector("ol");
         box.style.setProperty("--method-h", (m.body.clientHeight - m.body.querySelector(".running").offsetHeight - 18) + "px");
         ol.style.setProperty("--start", start);
-        const over = () => box.scrollWidth > box.clientWidth + 1;
+        // Keep 0.3 in spare: print can balance the two ingredient columns a line differently from screen.
+      const over = () => box.scrollWidth > box.clientWidth + 1;
         let placed = 0;
         for (const s of steps) {
           const li = document.createElement("li"); li.textContent = s; ol.appendChild(li);
