@@ -7,6 +7,7 @@ import { Ingredients } from "@/components/Ingredients";
 import { AiPicture } from "@/components/AiPicture";
 import { CookMode } from "@/components/CookMode";
 import { RecipeImage } from "@/components/RecipeImage";
+import { takePendingPicture } from "@/lib/pendingPicture";
 import { canChange, deleteRecipe, friendlyError, getRecipe, makePicture, photoUrl, savedRecipe, setRecipePhoto, useEditor } from "@/lib/data";
 import { arrivedFromList, listHref, listIsBehind, markReturningToList } from "@/lib/listReturn";
 import { shareRecipe } from "@/lib/share";
@@ -105,7 +106,9 @@ export function RecipeView() {
     // Drop "new" from the address so a reload doesn't make another picture.
     router.replace(`/recipe/?slug=${encodeURIComponent(recipe.slug)}`);
     setAutoPic("busy");
-    makePicture(recipe)
+    // A picture already on its way from the Add page is used instead of starting another one.
+    const pending = takePendingPicture(recipe.slug);
+    (pending ? pending.then((p) => p ?? makePicture(recipe)) : makePicture(recipe))
       .then(async (path) => {
         await setRecipePhoto(recipe.slug, path);
         setRecipe((r) => (r ? { ...r, photo_path: path } : r));

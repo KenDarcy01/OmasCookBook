@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AiPicture } from "@/components/AiPicture";
 import { AskForRecipe } from "@/components/AskForRecipe";
+import { handOverPicture } from "@/lib/pendingPicture";
 import { createRecipe, cropDishPhoto, makePicture, photoUrl, shrinkImage, tidyRecipe, uploadImage } from "@/lib/data";
 import { RecipeFields } from "@/components/RecipeFields";
 import type { RecipeDraft } from "@/lib/recipe";
@@ -47,17 +48,20 @@ export function AddRecipe() {
   const [photoChoice, setPhotoChoice] = useState<"picture" | "card" | "own">("picture");
   const picRun = useRef(0);
 
-  async function paint(recipe: RecipeDraft, wish = "") {
+  const picPromise = useRef<Promise<string | null> | null>(null);
+  async function paint(recipe: RecipeDraft, wish = ""): Promise<string | null> {
     const run = ++picRun.current;
     setPicBusy(true);
     setPicError(null);
     try {
       const path = await makePicture(recipe, wish);
-      if (run !== picRun.current) return;
+      if (run !== picRun.current) return path;
       setPicture(path);
       setPhotoChoice("picture");
+      return path;
     } catch (e) {
       if (run === picRun.current) setPicError((e as Error).message);
+      return null;
     } finally {
       if (run === picRun.current) setPicBusy(false);
     }
@@ -102,20 +106,27 @@ export function AddRecipe() {
     return () => urls.forEach(URL.revokeObjectURL);
   }, [cards]);
 
+  // A photo of the recipe starts the tidy-up straight away. Adding the back of the card starts it again
+  // with both photos, and the older run's answer is thrown away.
   function addCards(files: FileList | null) {
     const picked = Array.from(files ?? []);
     if (!picked.length) return;
-    setCards((c) => [...c, ...picked]);
+    const all = [...cards, ...picked];
+    setCards(all);
     setDish(null);
     setMeta((m) => ({ ...m, card_image_path: null }));
+    void tidy(all);
   }
 
-  async function tidy() {
+  const tidyRun = useRef(0);
+  async function tidy(photos: File[] = cards) {
+    const run = ++tidyRun.current;
     setBusy("tidy");
     setError(null);
     try {
-      const small = await Promise.all(cards.map((c) => shrinkImage(c)));
+      const small = await Promise.all(photos.map((c) => shrinkImage(c)));
       const { draft: result, dishPhoto } = await tidyRecipe(text, small);
+      if (run !== tidyRun.current) return;
       const found = dishPhoto && small[dishPhoto.card] ? await cropDishPhoto(small[dishPhoto.card], dishPhoto).catch(() => null) : null;
       setDish(found ? { blob: found, url: URL.createObjectURL(found) } : null);
       // The card photo is only used for the tidy-up; it isn't stored on the recipe.
@@ -123,11 +134,11 @@ export function AddRecipe() {
       setMeta({ original_text: text.trim() || null, card_image_path: null, ai_generated: false });
       setPicture(null);
       setPhotoChoice("picture");
-      void paint(result);
+      picPromise.current = paint(result);
     } catch (e) {
-      setError((e as Error).message);
+      if (run === tidyRun.current) setError((e as Error).message);
     } finally {
-      setBusy(null);
+      if (run === tidyRun.current) setBusy(null);
     }
   }
 
@@ -143,6 +154,12 @@ export function AddRecipe() {
         photoChoice === "picture" ? picture : photoChoice === "card" && dish ? await uploadImage("photos", dish.blob) : null;
       const slug = await createRecipe(cleaned, { ...meta, ai_generated: Boolean(meta.ai_generated), photo_path });
       try { localStorage.removeItem(WIP_KEY); } catch { /* ignore */ }
+      // The picture is still being made: save now and let the recipe page put it on when it's ready.
+      if (!photo_path && waitingForPicture && picPromise.current) {
+        handOverPicture(slug, picPromise.current);
+        router.push(`/recipe/?slug=${encodeURIComponent(slug)}&new=1`);
+        return;
+      }
       // With the card's own photo in place, go straight to the recipe; otherwise on to the photo studio.
       router.push(`${photo_path ? "/recipe/" : "/recipe/photo/"}?slug=${encodeURIComponent(slug)}`);
     } catch (e) {
@@ -208,7 +225,7 @@ export function AddRecipe() {
                 🖼 Choose from photos
               </label>
               {cards.length > 0 && (
-                <button type="button" className="btn alt small" onClick={() => { setCards([]); setDish(null); setMeta((m) => ({ ...m, card_image_path: null })); }}>Remove photos</button>
+                <button type="button" className="btn alt small" onClick={() => { tidyRun.current++; setBusy(null); setCards([]); setDish(null); setMeta((m) => ({ ...m, card_image_path: null })); }}>Remove photos</button>
               )}
             </div>
           </div>
@@ -226,7 +243,7 @@ export function AddRecipe() {
             />
           </div>
 
-          <button type="button" className="btn" onClick={tidy} disabled={!ready || busy !== null}>
+          <button type="button" className="btn" onClick={() => tidy()} disabled={!ready || busy !== null}>
             {busy === "tidy" ? <><span className="spinner" /> Reading your recipe…</> : draft && !meta.ai_generated ? "Tidy it up again" : "✦ Tidy it up"}
           </button>
           </>
@@ -314,8 +331,8 @@ export function AddRecipe() {
             <RecipeFields draft={draft} setDraft={setDraft} aiWritten={Boolean(meta.ai_generated)} />
 
             <div className="ask-row">
-              <button type="button" className="btn" onClick={save} disabled={busy !== null || !draft.title.trim() || waitingForPicture}>
-                {busy === "save" ? <><span className="spinner" /> Saving…</> : waitingForPicture ? <><span className="spinner" /> Waiting for the picture…</> : willHavePhoto ? "Save recipe" : "Save and add a photo"}
+              <button type="button" className="btn" onClick={save} disabled={busy !== null || !draft.title.trim()}>
+                {busy === "save" ? <><span className="spinner" /> Saving…</> : willHavePhoto || waitingForPicture ? "Save recipe" : "Save and add a photo"}
               </button>
               <button type="button" className="btn alt" disabled={busy !== null} onClick={() => { if (window.confirm("Throw this recipe away? It won't be saved.")) startOver(); }}>
                 Discard

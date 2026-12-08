@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AskForRecipe } from "@/components/AskForRecipe";
 import { RecipeImage } from "@/components/RecipeImage";
 import { rememberListSpot, takeListScroll } from "@/lib/listReturn";
 import { friendlyError, listRecipes, savedRecipes, useEditor } from "@/lib/data";
@@ -77,9 +76,6 @@ export function Home() {
         </div>
         <p className="hand" style={{ fontSize: 24, margin: 0, maxWidth: 360 }}>The cakes, the bakes and the desserts.</p>
       </div>
-
-      {/* Admins can ask for a new recipe right here: hold, talk, let go. */}
-      {isEditor && !category && <div className="ask-home"><AskForRecipe kind="ask" compact /></div>}
 
       {featured && (
         <Link href={recipeHref(featured.slug)} className="hero" onClick={() => rememberListSpot(key, featured.slug)}>
