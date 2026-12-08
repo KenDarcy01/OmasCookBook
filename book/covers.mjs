@@ -10,7 +10,7 @@ const grain = (freq, opacity, tint = "0 0 0") => `url("data:image/svg+xml;utf8,$
 const linen = `url("data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M0 .5H8M0 4.5H8' stroke='#000' stroke-opacity='.10' stroke-width='.6'/><path d='M.5 0V8M4.5 0V8' stroke='#fff' stroke-opacity='.06' stroke-width='.6'/></svg>`)}")`;
 
-export function coverHtml(style, { book, recipes, photos, pages, trimW, trimH, bleed, spine, fontsCss }) {
+export function coverHtml(style, { book, recipes, photos, pages, trimW, trimH, bleed, hinge = 0, spine, fontsCss }) {
   const W = 2 * trimW + spine + 2 * bleed, H = trimH + 2 * bleed;
   const panel = trimW + bleed;
   const pick = (slugs) => slugs.map((s) => photos[s]).filter(Boolean);
@@ -32,7 +32,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .front { position: absolute; right: 0; top: 0; width: ${panel}in; height: ${H}in; overflow: hidden; }
 .spine .t { writing-mode: vertical-rl; white-space: nowrap; font-family: "Young Serif", serif; font-size: ${Math.min(18, spine * 72 * 0.55)}pt; }
 .spine .t i { font-family: "Caveat", cursive; font-style: normal; margin-left: .3in; }
-.barcode { position: absolute; right: .5in; bottom: ${bleed + 0.375}in; width: 2in; height: 1.2in; background: #fff; }
+.barcode { position: absolute; right: ${0.5 + hinge}in; bottom: ${bleed + 0.375}in; width: 2in; height: 1.2in; background: #fff; }
 .hand { font-family: "Caveat", cursive; }
 .serif { font-family: "Young Serif", serif; font-weight: 400; }
 .ph { background-size: cover; background-position: center; }
@@ -85,15 +85,15 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
     const css = `
 .front .ph.big { position: absolute; inset: 0; }
 .front .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, #1f1218ee 0%, #1f1218b0 28%, #1f121800 52%, #1f121800 70%, #1f1218b0 100%); }
-.lock { position: absolute; left: .6in; right: ${0.6 + bleed}in; top: ${bleed + 0.6}in; color: #fffaf2; text-align: center; }
+.lock { position: absolute; left: ${0.6 + hinge}in; right: ${0.6 + bleed}in; top: ${bleed + 0.6}in; color: #fffaf2; text-align: center; }
 .lock .omas { font-size: 104pt; line-height: .8; color: #f3c853; transform: rotate(-5deg); display: block; margin-bottom: .04in; }
 .lock h1 { margin: 0; font-size: 64pt; line-height: 1; letter-spacing: .02em; }
 .lock .tag { margin-top: .18in; font-size: 10pt; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: #fffaf2e6; }
-.foot { position: absolute; left: .6in; right: ${0.6 + bleed}in; bottom: ${bleed + 0.5}in; text-align: center; color: #fffaf2; }
+.foot { position: absolute; left: ${0.6 + hinge}in; right: ${0.6 + bleed}in; bottom: ${bleed + 0.5}in; text-align: center; color: #fffaf2; }
 .foot .n { font-size: 13pt; font-weight: 600; letter-spacing: .04em; line-height: 1.4; }
 .spine { background: #241820; color: #f3c853; }
 .back { background: #241820; color: #f4ebe0; }
-.back .in { position: absolute; left: ${bleed + 0.6}in; right: .6in; top: ${bleed + 0.65}in; }
+.back .in { position: absolute; left: ${bleed + 0.6}in; right: ${0.6 + hinge}in; top: ${bleed + 0.65}in; }
 .back h2 { margin: 0; font-size: 26pt; color: #f3c853; line-height: 1.1; }
 .back p { font-size: 11.5pt; line-height: 1.65; margin: .16in 0 0; color: #f4ebe0dd; }
 .back .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .1in; margin-top: .4in; }
