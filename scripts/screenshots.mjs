@@ -48,6 +48,9 @@ for (const s of SIZES) {
       : "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
   };
   const ctx = await browser.newContext(options);
+  // The store apps never show the web "add to home screen" tip, so keep it out of the shots.
+  const noInstallTip = () => localStorage.setItem("oma-install-dismissed", "yes");
+  await ctx.addInitScript(noInstallTip);
   const page = await ctx.newPage();
 
   await page.goto(`${BASE}/recipes/`);
@@ -78,6 +81,7 @@ for (const s of SIZES) {
   // Admin view: fake session + the two editor checks, in this browser only.
   const { user, session } = fakeSession();
   const admin = await browser.newContext(options);
+  await admin.addInitScript(noInstallTip);
   await admin.addInitScript(([key, value]) => localStorage.setItem(key, value), [`sb-${PROJECT}-auth-token`, JSON.stringify(session)]);
   const ap = await admin.newPage();
   await ap.route("**/rest/v1/rpc/oma_is_editor*", (r) => r.fulfill({ json: true }));
