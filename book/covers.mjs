@@ -10,7 +10,7 @@ const grain = (freq, opacity, tint = "0 0 0") => `url("data:image/svg+xml;utf8,$
 const linen = `url("data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M0 .5H8M0 4.5H8' stroke='#000' stroke-opacity='.10' stroke-width='.6'/><path d='M.5 0V8M4.5 0V8' stroke='#fff' stroke-opacity='.06' stroke-width='.6'/></svg>`)}")`;
 
-export function coverHtml(style, { book, recipes, photos, pages, trimW, trimH, bleed, hinge = 0, spine, fontsCss }) {
+export function coverHtml(style, { book, recipes, photos, pages, trimW, trimH, bleed, hinge = 0, spine, fontsCss, barcode = true }) {
   const W = 2 * trimW + spine + 2 * bleed, H = trimH + 2 * bleed;
   const panel = trimW + bleed;
   const pick = (slugs) => slugs.map((s) => photos[s]).filter(Boolean);
@@ -39,7 +39,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 `;
   const spineHtml = spineText ? `<div class="t">${esc(book.title)}<i>${esc(book.author)}</i></div>` : "";
   const doc = (css, back, front) => `<!doctype html><html><head><meta charset="utf-8"><style>${base}${css}</style></head><body><div class="wrap">
-<div class="back">${back}<div class="barcode"></div></div><div class="spine">${spineHtml}</div><div class="front">${front}</div></div></body></html>`;
+<div class="back">${back}${barcode ? '<div class="barcode"></div>' : ""}</div><div class="spine">${spineHtml}</div><div class="front">${front}</div></div></body></html>`;
   const blurb = book.blurb.map((p) => `<p>${esc(p)}</p>`).join("");
   const quote = book.coverQuote || "Make it with love and it will taste right.";
 

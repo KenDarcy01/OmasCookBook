@@ -24,13 +24,22 @@ const book = JSON.parse(await readFile(path.join(HERE, "book.json"), "utf8"));
 const useSamples = process.argv.includes("--samples");
 // --hardcover builds the case-laminate hardback (KDP has no 8 x 10 hardback, so 8.25 x 11);
 // its files are prefixed "hardcover-". The default is the 8 x 10 paperback.
-const HARD = process.argv.includes("--hardcover");
-const PRE = HARD ? "hardcover-" : "";
+// --lulu builds the family gift edition for Lulu: 8.5 x 11 casewrap hardback, bleed on all four page edges,
+// and book.json giftDedication in place of the public dedication. Its files are prefixed "lulu-".
+const LULU = process.argv.includes("--lulu");
+const HARD = LULU || process.argv.includes("--hardcover");
+const PRE = LULU ? "lulu-" : HARD ? "hardcover-" : "";
+if (LULU && book.giftDedication) book.dedication = book.giftDedication;
 // KDP: premium colour on white paper, spine = pages x 0.002347 in (hardcover adds 0.189 in of board).
-const TRIM_W = HARD ? 8.25 : 8, TRIM_H = HARD ? 11 : 10, BLEED = 0.125, SPINE_PER_PAGE = 0.002347;
+const TRIM_W = LULU ? 8.5 : HARD ? 8.25 : 8, TRIM_H = HARD ? 11 : 10, BLEED = 0.125, SPINE_PER_PAGE = 0.002347;
+const PAGE_W = TRIM_W + (LULU ? 2 : 1) * BLEED;
 // Hardcover wrap (KDP cover calculator rules): each board is the trim plus 0.197 in wide and 0.236 in tall,
 // the printed paper wraps 0.591 in round the board edges, and a 0.4 in hinge beside the spine stays clear of text.
-const COVER = HARD
+// Lulu casewrap (Lulu book creation guide): 0.75 in wrap plus 0.125 in bleed round the boards, spine 0.5 in
+// for 85-140 pages, hinge about 0.25 in. Lulu shows the exact size at upload; change it here if it differs.
+const COVER = LULU
+  ? { panelW: TRIM_W, panelH: TRIM_H, edge: 0.875, hinge: 0.25, spine: (n) => (n <= 84 ? 0.25 : n <= 140 ? 0.5 : n <= 168 ? 0.625 : 0.75) }
+  : HARD
   ? { panelW: TRIM_W + 0.197, panelH: TRIM_H + 0.236, edge: 0.591, hinge: 0.4, spine: (n) => n * SPINE_PER_PAGE + 0.189 }
   : { panelW: TRIM_W, panelH: TRIM_H, edge: BLEED, hinge: 0, spine: (n) => n * SPINE_PER_PAGE };
 
@@ -126,12 +135,12 @@ h1, h2, h3, .display { font-family: "Young Serif", Georgia, serif; font-weight: 
 // ---------- interior ----------
 function interiorHtml(recipes) {
   const css = `${BASE_CSS}
-@page { size: ${TRIM_W + BLEED}in ${TRIM_H + 2 * BLEED}in; margin: 0; }
-.page { position: relative; width: ${TRIM_W + BLEED}in; height: ${TRIM_H + 2 * BLEED}in; overflow: hidden; background: var(--paper); break-after: page; }
+@page { size: ${PAGE_W}in ${TRIM_H + 2 * BLEED}in; margin: 0; }
+.page { position: relative; width: ${PAGE_W}in; height: ${TRIM_H + 2 * BLEED}in; overflow: hidden; background: var(--paper); break-after: page; }
 .page:last-child { break-after: auto; }
 /* The trim box: recto pages bleed on the right, verso pages on the left (the spine side has none). */
 .trim { position: absolute; top: ${BLEED}in; width: ${TRIM_W}in; height: ${TRIM_H}in; }
-.recto .trim { left: 0; }
+.recto .trim { left: ${LULU ? BLEED : 0}in; }
 .verso .trim { left: ${BLEED}in; }
 /* Text area: 0.75 in at the spine, 0.6 in outside (KDP minimum is 0.375 / 0.25). */
 .body { position: absolute; top: 0.7in; bottom: 0.8in; }
@@ -212,7 +221,7 @@ function interiorHtml(recipes) {
 
 /* recipe method page */
 .method-page .running { font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: .18in; }
-.method { height: var(--method-h, 7.5in); column-count: 2; column-gap: .35in; column-fill: auto; }
+.method { height: var(--method-h, 7.5in); column-count: 2; column-gap: .35in; column-fill: auto; overflow: hidden; }
 .method.balanced { column-fill: balance; height: auto; max-height: var(--method-h, 7.5in); }
 .method ol { list-style: none; margin: 0; padding: 0; counter-reset: s var(--start, 0); }
 /* Grid, not an absolute number, so a step and its number can never land in different columns. */
@@ -422,11 +431,11 @@ const htmlFile = path.join(OUT, "interior.html");
 await writeFile(htmlFile, `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><main id="book"></main></body></html>`);
 await page.goto(pathToFileURL(htmlFile).href);
 const pageCount = await page.evaluate(`${PAGINATE}(${JSON.stringify({ blocks, minPages: book.minPages })})`);
-await page.pdf({ path: path.join(OUT, PRE + "interior.pdf"), width: `${TRIM_W + BLEED}in`, height: `${TRIM_H + 2 * BLEED}in`, printBackground: true, preferCSSPageSize: true });
+await page.pdf({ path: path.join(OUT, PRE + "interior.pdf"), width: `${PAGE_W}in`, height: `${TRIM_H + 2 * BLEED}in`, printBackground: true, preferCSSPageSize: true });
 console.log(`${PRE}interior.pdf: ${pageCount} pages`);
 
 // Previews: a few pages and a spread.
-await page.setViewportSize({ width: Math.round((TRIM_W + BLEED) * 96), height: Math.round((TRIM_H + 2 * BLEED) * 96) });
+await page.setViewportSize({ width: Math.round(PAGE_W * 96), height: Math.round((TRIM_H + 2 * BLEED) * 96) });
 const sections = await page.$$("section.page");
 const want = [0, 4, 5, 6, ...Array.from({ length: Math.min(6, sections.length - 7) }, (_, i) => 7 + i)];
 for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path.join(OUT, "preview", `${PRE}page-${String(i + 1).padStart(2, "0")}.png`) });
@@ -435,7 +444,7 @@ for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path
 const spine = COVER.spine(pageCount);
 let cover;
 for (const style of COVER_STYLES) {
-  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, spine, fontsCss: FONTS });
+  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, barcode: !LULU, spine, fontsCss: FONTS });
   const file = path.join(OUT, `${PRE}cover-${style}.html`);
   await writeFile(file, c.html);
   await page.setViewportSize({ width: Math.round(c.W * 96), height: Math.round(c.H * 96) });
