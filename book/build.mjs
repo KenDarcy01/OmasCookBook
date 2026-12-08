@@ -444,7 +444,7 @@ for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path
 const spine = COVER.spine(pageCount);
 let cover;
 for (const style of COVER_STYLES) {
-  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, spine, fontsCss: FONTS });
+  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, barcode: !LULU, spine, fontsCss: FONTS });
   const file = path.join(OUT, `${PRE}cover-${style}.html`);
   await writeFile(file, c.html);
   await page.setViewportSize({ width: Math.round(c.W * 96), height: Math.round(c.H * 96) });
