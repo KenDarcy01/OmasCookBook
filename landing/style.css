@@ -153,7 +153,6 @@ img{max-width:100%;display:block}
 .badge svg{width:28px;height:28px;flex:none}
 .badge small{display:block;font-size:11px;opacity:.75;line-height:1.2}
 .badge strong{display:block;font-size:20px;line-height:1.1;font-weight:600}
-.badge .soon{position:absolute;right:-10px;top:-10px;background:var(--butter);color:var(--plum-deep);font-family:"Caveat",cursive;font-weight:700;font-size:17px;padding:2px 10px;border-radius:99px;transform:rotate(6deg)}
 .get .web{margin-top:26px}
 .get .web .btn{background:var(--butter);color:var(--plum-deep);box-shadow:none}
 .get .web .btn:hover{background:#fff}

@@ -3,16 +3,18 @@
 import { Capacitor } from "@capacitor/core";
 import { useEffect, useState } from "react";
 
-// The website installs as an app: on Android Chrome offers "Install", on iPhone it's Share → Add to Home Screen.
-// Registers the service worker (public/sw.js) and shows a small, dismissible install banner.
+// On iPhone/iPad and Android phones, a small dismissible banner points to the App Store or Google Play app.
+// On desktop Chrome it offers to install the website as an app. Registers the service worker (public/sw.js).
 // Nothing shows in the store apps or once the cookbook is already installed.
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-const DISMISSED = "oma-install-dismissed";
+const DISMISSED = "oma-store-app-dismissed"; // new key, so people who hid the old install tip see the store links once
+export const APP_STORE_URL = "https://apps.apple.com/app/omas-cookbook/id6842367299";
+export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=app.omascookbook.android";
 
 export function InstallApp() {
   const [prompt, setPrompt] = useState<InstallEvent | null>(null);
-  const [ios, setIos] = useState(false);
+  const [store, setStore] = useState<"ios" | "android" | null>(null);
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -27,11 +29,18 @@ export function InstallApp() {
     if (installed || dismissed) return;
 
     const ua = navigator.userAgent;
-    if (/iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1)) {
-      setIos(true);
+    const mobile = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1)
+      ? "ios" : /Android/.test(ua) ? "android" : null;
+    if (mobile) {
+      setStore(mobile);
       setShow(true);
     }
-    const onPrompt = (e: Event) => { e.preventDefault(); setPrompt(e as InstallEvent); setShow(true); };
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      if (mobile) return; // phones get the store app instead
+      setPrompt(e as InstallEvent);
+      setShow(true);
+    };
     const onInstalled = () => setShow(false);
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -59,10 +68,13 @@ export function InstallApp() {
     <div className="install" role="region" aria-label="Install the app">
       <img src="/icons/icon-192.png" alt="" width={44} height={44} />
       <p>
-        <strong>Keep Oma&apos;s Cookbook on your phone</strong>
-        <span>{ios ? "Tap the Share button, then “Add to Home Screen”." : "It opens like an app and works with no signal."}</span>
+        <strong>{store ? "Get the free Oma\u2019s Cookbook app" : "Keep Oma\u2019s Cookbook on your computer"}</strong>
+        <span>{store === "ios" ? "On the App Store for iPhone and iPad." : store === "android" ? "On Google Play for Android." : "It opens like an app and works with no signal."}</span>
       </p>
-      {prompt && <button className="btn small" onClick={install}>Install</button>}
+      {store && (
+        <a className="btn small" href={store === "ios" ? APP_STORE_URL : PLAY_STORE_URL} target="_blank" rel="noopener">Get the app</a>
+      )}
+      {!store && prompt && <button className="btn small" onClick={install}>Install</button>}
       <button className="install-close" onClick={dismiss} aria-label="Not now">×</button>
     </div>
   );
