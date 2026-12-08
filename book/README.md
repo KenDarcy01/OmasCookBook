@@ -17,6 +17,10 @@ Words that are not recipes (title, subtitle, Oma's note, dedication, back-cover 
 
 ## KDP settings to choose when uploading
 
+- Hardcover (`hardcover-interior.pdf`, `hardcover-cover.pdf`, from `node book/build.mjs --hardcover`): **Premium color ink,
+  white paper**, trim **8.25 × 11 in** (KDP has no 8 × 10 hardback), **Bleed** on, case laminate, Glossy.
+  The wrap follows KDP's calculator: boards 0.197 in wider and 0.236 in taller than the trim, 0.591 in wrap,
+  spine = pages × 0.002347 + 0.189 in, 0.4 in hinge kept clear. Check it against KDP's own cover template.
 - Paperback, **Premium color ink, white paper**, trim **8 × 10 in**, **Bleed** on, cover finish Glossy (or Matte).
 - ISBN: KDP's free ISBN (imprint "Independently published").
 - AI-generated content: **Yes**. Images: all dish pictures are AI-generated.

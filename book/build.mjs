@@ -20,11 +20,19 @@ const SUPABASE_URL = "https://fpgrghfzlpfxoshlamjo.supabase.co";
 // Public by design: row-level security only allows reading published recipes with this key.
 const KEY = "sb_publishable_NPOaC0P4Yx5KfJ2f7NHKtQ_oK317wRY";
 
-// KDP: premium colour on white paper, spine = pages x 0.002347 in.
-const TRIM_W = 8, TRIM_H = 10, BLEED = 0.125, SPINE_PER_PAGE = 0.002347;
-
 const book = JSON.parse(await readFile(path.join(HERE, "book.json"), "utf8"));
 const useSamples = process.argv.includes("--samples");
+// --hardcover builds the case-laminate hardback (KDP has no 8 x 10 hardback, so 8.25 x 11);
+// its files are prefixed "hardcover-". The default is the 8 x 10 paperback.
+const HARD = process.argv.includes("--hardcover");
+const PRE = HARD ? "hardcover-" : "";
+// KDP: premium colour on white paper, spine = pages x 0.002347 in (hardcover adds 0.189 in of board).
+const TRIM_W = HARD ? 8.25 : 8, TRIM_H = HARD ? 11 : 10, BLEED = 0.125, SPINE_PER_PAGE = 0.002347;
+// Hardcover wrap (KDP cover calculator rules): each board is the trim plus 0.197 in wide and 0.236 in tall,
+// the printed paper wraps 0.591 in round the board edges, and a 0.4 in hinge beside the spine stays clear of text.
+const COVER = HARD
+  ? { panelW: TRIM_W + 0.197, panelH: TRIM_H + 0.236, edge: 0.591, hinge: 0.4, spine: (n) => n * SPINE_PER_PAGE + 0.189 }
+  : { panelW: TRIM_W, panelH: TRIM_H, edge: BLEED, hinge: 0, spine: (n) => n * SPINE_PER_PAGE };
 
 async function exists(p) { try { await access(p); return true; } catch { return false; } }
 
@@ -186,9 +194,9 @@ function interiorHtml(recipes) {
 .chapter .list { margin-top: .5in; font-size: 11pt; line-height: 1.8; color: #fff; opacity: .85; }
 
 /* recipe photo page (verso) */
-.photo-page .photo { position: absolute; left: 0; right: 0; top: 0; height: var(--photo-h, 5.6in); background: var(--sand) center/cover no-repeat; }
+.photo-page .photo { position: absolute; left: 0; right: 0; top: 0; height: var(--photo-h, ${(0.56 * TRIM_H).toFixed(2)}in); background: var(--sand) center/cover no-repeat; }
 .photo-page .photo.ph { background: radial-gradient(circle at 30% 30%, #fbeab0, #e9c46f 55%, #c98f3a); }
-.photo-page .head { position: absolute; left: ${BLEED + 0.6}in; right: 0.75in; top: calc(var(--photo-h, 5.6in) + .3in); bottom: ${BLEED + 0.8}in; display: flex; flex-direction: column; }
+.photo-page .head { position: absolute; left: ${BLEED + 0.6}in; right: 0.75in; top: calc(var(--photo-h, ${(0.56 * TRIM_H).toFixed(2)}in) + .3in); bottom: ${BLEED + 0.8}in; display: flex; flex-direction: column; }
 .photo-page .cat { font-size: 8.5pt; letter-spacing: .18em; text-transform: uppercase; color: var(--plum); font-weight: 700; }
 .photo-page h2 { font-size: 27pt; line-height: 1.1; margin: .06in 0 .06in; }
 .photo-page .subtitle { font-size: 11.5pt; color: var(--muted); line-height: 1.4; }
@@ -313,7 +321,7 @@ const PAGINATE = String.raw`
       if (r.photo) { p.el.querySelector(".photo").style.backgroundImage = "url('" + r.photo + "')"; imgs.push(r.photo); }
       // Shrink the photo until the title and ingredients fit under it.
       const head = p.el.querySelector(".head");
-      let h = 5.6;
+      let h = p.el.querySelector(".photo").getBoundingClientRect().height / 96;
       while (head.scrollHeight > head.clientHeight + 1 && h > 3.2) { h -= 0.1; p.el.style.setProperty("--photo-h", h.toFixed(2) + "in"); }
       if (head.scrollHeight > head.clientHeight + 1) console.warn("ingredients overflow: " + r.title);
       folio(p, "");
@@ -414,32 +422,32 @@ const htmlFile = path.join(OUT, "interior.html");
 await writeFile(htmlFile, `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><main id="book"></main></body></html>`);
 await page.goto(pathToFileURL(htmlFile).href);
 const pageCount = await page.evaluate(`${PAGINATE}(${JSON.stringify({ blocks, minPages: book.minPages })})`);
-await page.pdf({ path: path.join(OUT, "interior.pdf"), width: `${TRIM_W + BLEED}in`, height: `${TRIM_H + 2 * BLEED}in`, printBackground: true, preferCSSPageSize: true });
-console.log(`interior.pdf: ${pageCount} pages`);
+await page.pdf({ path: path.join(OUT, PRE + "interior.pdf"), width: `${TRIM_W + BLEED}in`, height: `${TRIM_H + 2 * BLEED}in`, printBackground: true, preferCSSPageSize: true });
+console.log(`${PRE}interior.pdf: ${pageCount} pages`);
 
 // Previews: a few pages and a spread.
 await page.setViewportSize({ width: Math.round((TRIM_W + BLEED) * 96), height: Math.round((TRIM_H + 2 * BLEED) * 96) });
 const sections = await page.$$("section.page");
 const want = [0, 4, 5, 6, ...Array.from({ length: Math.min(6, sections.length - 7) }, (_, i) => 7 + i)];
-for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path.join(OUT, "preview", `page-${String(i + 1).padStart(2, "0")}.png`) });
+for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path.join(OUT, "preview", `${PRE}page-${String(i + 1).padStart(2, "0")}.png`) });
 
 // Covers: the chosen style as cover.pdf, and every style as a preview to compare.
-const spine = pageCount * SPINE_PER_PAGE;
+const spine = COVER.spine(pageCount);
 let cover;
 for (const style of COVER_STYLES) {
-  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: TRIM_W, trimH: TRIM_H, bleed: BLEED, spine, fontsCss: FONTS });
-  const file = path.join(OUT, `cover-${style}.html`);
+  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, spine, fontsCss: FONTS });
+  const file = path.join(OUT, `${PRE}cover-${style}.html`);
   await writeFile(file, c.html);
   await page.setViewportSize({ width: Math.round(c.W * 96), height: Math.round(c.H * 96) });
   await page.goto(pathToFileURL(file).href);
   await page.evaluate("document.fonts.ready");
   await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: path.join(OUT, "preview", `cover-${style}.png`) });
+  await page.screenshot({ path: path.join(OUT, "preview", `${PRE}cover-${style}.png`) });
   if (style === (book.coverStyle || COVER_STYLES[0])) {
-    await page.pdf({ path: path.join(OUT, "cover.pdf"), width: `${c.W}in`, height: `${c.H}in`, printBackground: true, preferCSSPageSize: true });
+    await page.pdf({ path: path.join(OUT, PRE + "cover.pdf"), width: `${c.W}in`, height: `${c.H}in`, printBackground: true, preferCSSPageSize: true });
     cover = { ...c, spine, style };
   }
 }
-console.log(`cover.pdf (${cover.style}): ${cover.W.toFixed(3)} x ${cover.H} in, spine ${spine.toFixed(3)} in`);
-await writeFile(path.join(OUT, "kdp.json"), JSON.stringify({ pages: pageCount, trim: `${TRIM_W} x ${TRIM_H} in`, bleed: true, ink: "Premium color, white paper", cover: { width_in: +cover.W.toFixed(3), height_in: cover.H, spine_in: +cover.spine.toFixed(3) }, ai_generated_recipes: recipes.filter((r) => r.ai_generated).map((r) => r.title) }, null, 2));
+console.log(`${PRE}cover.pdf (${cover.style}): ${cover.W.toFixed(3)} x ${cover.H.toFixed(3)} in, spine ${spine.toFixed(3)} in`);
+await writeFile(path.join(OUT, PRE + "kdp.json"), JSON.stringify({ format: HARD ? "Hardcover, case laminate, glossy" : "Paperback", pages: pageCount, trim: `${TRIM_W} x ${TRIM_H} in`, bleed: true, ink: "Premium color, white paper", cover: { width_in: +cover.W.toFixed(3), height_in: +cover.H.toFixed(3), spine_in: +cover.spine.toFixed(3) }, ai_generated_recipes: recipes.filter((r) => r.ai_generated).map((r) => r.title) }, null, 2));
 await browser.close();
