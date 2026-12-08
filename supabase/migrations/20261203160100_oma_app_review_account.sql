@@ -10,7 +10,7 @@
 do $$
 declare
   v_email text := 'appreview@omascookbook.app';
-  v_hash text := '$2a$10$hai5D570.tiGxzm7PXYI0O7688ShKybxZqngmhuWg6XUSSbMGdHhG';
+  v_hash text := '$2a$10$eN1fYPnt98se4C9ltY7vhe7LSlOAJQc.G0HMVOQzECZp2G2NcHrqG';
   v_id uuid;
 begin
   select id into v_id from auth.users where email = v_email;
