@@ -39,6 +39,7 @@ jobs:
         run: node book/cover-art.mjs
       - run: node book/build.mjs
       - run: node book/build.mjs --hardcover
+      - run: node book/build.mjs --hardcover --gift
       - run: node book/build.mjs --lulu
       - run: node book/build.mjs --a4
       - uses: actions/upload-artifact@v4

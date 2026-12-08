@@ -30,9 +30,12 @@ const LULU = process.argv.includes("--lulu");
 // --a4 builds the gift edition as plain A4 pages with no bleed, for office-style print-and-bind shops
 // (front and back covers come out as a two-panel cover PDF; files are prefixed "a4-").
 const A4 = process.argv.includes("--a4");
+// --gift swaps in book.json giftDedication for any build (e.g. "--hardcover --gift" for a short-lived
+// family run on KDP); its files get "gift-" after the edition prefix.
+const GIFT = LULU || A4 || process.argv.includes("--gift");
 const HARD = LULU || process.argv.includes("--hardcover");
-const PRE = A4 ? "a4-" : LULU ? "lulu-" : HARD ? "hardcover-" : "";
-if ((LULU || A4) && book.giftDedication) book.dedication = book.giftDedication;
+const PRE = (A4 ? "a4-" : LULU ? "lulu-" : HARD ? "hardcover-" : "") + (GIFT && !LULU && !A4 ? "gift-" : "");
+if (GIFT && book.giftDedication) book.dedication = book.giftDedication;
 // KDP: premium colour on white paper, spine = pages x 0.002347 in (hardcover adds 0.189 in of board).
 const TRIM_W = A4 ? 8.268 : LULU ? 8.5 : HARD ? 8.25 : 8, TRIM_H = A4 ? 11.693 : HARD ? 11 : 10, BLEED = A4 ? 0 : 0.125, SPINE_PER_PAGE = 0.002347;
 const PAGE_W = TRIM_W + (LULU ? 2 : 1) * BLEED;
