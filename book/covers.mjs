@@ -84,13 +84,13 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
   if (style === "table") {
     const css = `
 .front .ph.big { position: absolute; inset: 0; }
-.front .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, #1f1218e6 0%, #1f1218a0 26%, #1f121800 52%, #1f121800 70%, #1f1218b0 100%); }
+.front .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, #1f1218ee 0%, #1f1218b0 28%, #1f121800 52%, #1f121800 70%, #1f1218b0 100%); }
 .lock { position: absolute; left: .6in; right: ${0.6 + bleed}in; top: ${bleed + 0.6}in; color: #fffaf2; text-align: center; }
-.lock .omas { font-size: 104pt; line-height: .8; color: #f3c853; transform: rotate(-5deg); text-shadow: 0 3px 18px #0007; display: block; margin-bottom: -.08in; }
-.lock h1 { margin: 0; font-size: 64pt; line-height: 1; letter-spacing: .02em; text-shadow: 0 3px 22px #0008; }
+.lock .omas { font-size: 104pt; line-height: .8; color: #f3c853; transform: rotate(-5deg); display: block; margin-bottom: .04in; }
+.lock h1 { margin: 0; font-size: 64pt; line-height: 1; letter-spacing: .02em; }
 .lock .tag { margin-top: .18in; font-size: 10pt; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: #fffaf2e6; }
 .foot { position: absolute; left: .6in; right: ${0.6 + bleed}in; bottom: ${bleed + 0.5}in; text-align: center; color: #fffaf2; }
-.foot .n { font-size: 13pt; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-shadow: 0 1px 8px #0008; }
+.foot .n { font-size: 13pt; font-weight: 600; letter-spacing: .04em; line-height: 1.4; }
 .spine { background: #241820; color: #f3c853; }
 .back { background: #241820; color: #f4ebe0; }
 .back .in { position: absolute; left: ${bleed + 0.6}in; right: .6in; top: ${bleed + 0.65}in; }
