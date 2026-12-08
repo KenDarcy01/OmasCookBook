@@ -199,8 +199,8 @@ function interiorHtml(recipes) {
 .chapter .body { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1.2in; }
 .chapter .eyebrow { font-size: 10pt; letter-spacing: .2em; text-transform: uppercase; color: var(--butter); font-weight: 700; }
 .chapter h2 { font-size: 56pt; line-height: 1; margin: .15in 0 .2in; }
-.chapter .hand { color: #fff; font-size: 26pt; opacity: .9; }
-.chapter .list { margin-top: .5in; font-size: 11pt; line-height: 1.8; color: #fff; opacity: .85; }
+.chapter .hand { color: #f2eaee; font-size: 26pt; }
+.chapter .list { margin-top: .5in; font-size: 11pt; line-height: 1.8; color: #ebe0e6; }
 
 /* recipe photo page (verso) */
 .photo-page .photo { position: absolute; left: 0; right: 0; top: 0; height: var(--photo-h, ${(0.56 * TRIM_H).toFixed(2)}in); background: var(--sand) center/cover no-repeat; }
@@ -211,6 +211,8 @@ function interiorHtml(recipes) {
 .photo-page .subtitle { font-size: 11.5pt; color: var(--muted); line-height: 1.4; }
 .meta { display: flex; flex-wrap: wrap; gap: .06in .25in; margin-top: .14in; font-size: 9.5pt; font-weight: 600; }
 .meta i { font-style: normal; font-weight: 700; font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-right: .05in; }
+/* Never let the head's parts shrink, or a long ingredient list overflows unseen into the page number. */
+.photo-page .head > * { flex-shrink: 0; }
 .ingredients { margin-top: .2in; padding-top: .14in; border-top: 2px solid var(--butter); }
 .ingredients h3, .method h3 { font-family: "Figtree", sans-serif; font-size: 8.5pt; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--plum); margin: 0 0 .08in; }
 .ingredients ul { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: .3in; font-size: 9.5pt; line-height: 1.35; }
@@ -233,7 +235,7 @@ function interiorHtml(recipes) {
 
 /* notes */
 .notes h2 { font-family: "Caveat", cursive; color: var(--plum); font-size: 30pt; margin-bottom: .2in; }
-.notes .lines { position: absolute; top: .9in; bottom: 0; left: 0; right: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(.36in - 1px), var(--line) calc(.36in - 1px), var(--line) .36in); }
+.notes .lines { position: absolute; top: .9in; bottom: 0; left: 0; right: 0; background: repeating-linear-gradient(to bottom, var(--paper) 0, var(--paper) calc(.36in - 1px), var(--line) calc(.36in - 1px), var(--line) .36in); }
 `;
 
   // Content is laid out page by page in the browser (see PAGINATE below); each recipe arrives as a
@@ -331,8 +333,10 @@ const PAGINATE = String.raw`
       // Shrink the photo until the title and ingredients fit under it.
       const head = p.el.querySelector(".head");
       let h = p.el.querySelector(".photo").getBoundingClientRect().height / 96;
-      while (head.scrollHeight > head.clientHeight + 1 && h > 3.2) { h -= 0.1; p.el.style.setProperty("--photo-h", h.toFixed(2) + "in"); }
-      if (head.scrollHeight > head.clientHeight + 1) console.warn("ingredients overflow: " + r.title);
+      // Keep 0.3 in spare: print can balance the two ingredient columns a line differently from screen.
+      const over = () => { const hb = head.getBoundingClientRect().bottom; return head.scrollHeight > head.clientHeight + 1 || [...head.querySelectorAll("li")].some((li) => li.getBoundingClientRect().bottom > hb - 29); };
+      while (over() && h > 3.2) { h -= 0.1; p.el.style.setProperty("--photo-h", h.toFixed(2) + "in"); }
+      if (over()) console.warn("ingredients overflow: " + r.title);
       folio(p, "");
       toc[toc.length - 1].recipes.push({ title: r.titleEsc, page: p.n });
       // Method pages: fill two columns, carry on to more pages, then Oma's tip at the end.
@@ -355,7 +359,8 @@ const PAGINATE = String.raw`
         const ol = box.querySelector("ol");
         box.style.setProperty("--method-h", (m.body.clientHeight - m.body.querySelector(".running").offsetHeight - 18) + "px");
         ol.style.setProperty("--start", start);
-        const over = () => box.scrollWidth > box.clientWidth + 1;
+        // Keep 0.3 in spare: print can balance the two ingredient columns a line differently from screen.
+      const over = () => box.scrollWidth > box.clientWidth + 1;
         let placed = 0;
         for (const s of steps) {
           const li = document.createElement("li"); li.textContent = s; ol.appendChild(li);
