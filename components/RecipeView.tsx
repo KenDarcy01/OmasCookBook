@@ -108,7 +108,7 @@ export function RecipeView() {
     setAutoPic("busy");
     // A picture already on its way from the Add page is used instead of starting another one.
     const pending = takePendingPicture(recipe.slug);
-    (pending ? pending.then((p) => p ?? makePicture(recipe)) : makePicture(recipe))
+    (pending ? pending.then((p) => p ?? makePicture(recipe, "", recipe.slug)) : makePicture(recipe, "", recipe.slug))
       .then(async (path) => {
         await setRecipePhoto(recipe.slug, path);
         setRecipe((r) => (r ? { ...r, photo_path: path } : r));
@@ -204,7 +204,6 @@ export function RecipeView() {
               <h1>{recipe.title}</h1>
               {recipe.subtitle && <p className="muted" style={{ margin: "6px 0 0" }}>{recipe.subtitle}</p>}
               {recipe.published === false && <p className="muted" style={{ margin: "6px 0 0", fontWeight: 600 }}>Hidden draft: only admins can see this recipe.</p>}
-              {recipe.ai_generated && <p style={{ margin: "8px 0 0" }}><span className="ai">✦ Recipe written by AI</span></p>}
             </div>
             <div className="r-actions">
               {recipe.steps.length > 0 && <button type="button" className="btn cook-btn" onClick={() => setCooking(true)}>▶ Start cooking</button>}

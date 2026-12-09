@@ -71,6 +71,7 @@ export function EditRecipe() {
         ingredients: draft.ingredients.filter((i) => i.name.trim()),
         steps: draft.steps.filter((s) => s.trim()),
         tip: draft.tip,
+        ai_generated: Boolean(draft.ai_generated),
       });
       router.push(back);
     } catch (e) {
@@ -99,6 +100,11 @@ export function EditRecipe() {
       </div>
 
       <RecipeFields draft={draft} setDraft={setDraft} aiWritten={Boolean(draft.ai_generated)} />
+
+      <label className="check-row">
+        <input type="checkbox" checked={Boolean(draft.ai_generated)} onChange={(e) => setDraft((d) => d && { ...d, ai_generated: e.target.checked })} />
+        <span>Written by AI <span className="small">(not shown in the app; only used for the printed book&apos;s AI notice)</span></span>
+      </label>
 
       {error && <div className="error" role="alert">{error}</div>}
       <button type="button" className="btn" onClick={save} disabled={busy !== null || !draft.title.trim()}>

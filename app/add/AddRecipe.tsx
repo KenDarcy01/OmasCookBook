@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AiPicture } from "@/components/AiPicture";
-import { AskForRecipe } from "@/components/AskForRecipe";
+import { AskForRecipe, type WrittenRecipe } from "@/components/AskForRecipe";
 import { handOverPicture } from "@/lib/pendingPicture";
 import { createRecipe, cropDishPhoto, makePicture, photoUrl, shrinkImage, tidyRecipe, uploadImage } from "@/lib/data";
 import { RecipeFields } from "@/components/RecipeFields";
@@ -12,7 +12,9 @@ import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 
 // Work in progress is kept on this device, so a closed tab or a lost signal doesn't lose Oma's typing.
 const WIP_KEY = "oma-cookbook:v1:add-draft";
-type Meta = { original_text: string | null; card_image_path: string | null; ai_generated?: boolean };
+// `from`: "dish" when the AI worked the recipe out from a photo of a dish. ai_generated is never shown in the app;
+// it is kept for the printed book's AI-content notice.
+type Meta = { original_text: string | null; card_image_path: string | null; ai_generated?: boolean; from?: "card" | "dish" };
 type Wip = { text: string; draft: RecipeDraft | null; picture: string | null; meta: Meta };
 const NO_META: Meta = { original_text: null, card_image_path: null, ai_generated: false };
 
@@ -21,7 +23,7 @@ type Mode = "card" | "ask" | "dish";
 const MODES: { id: Mode; icon: string; title: string; blurb: string }[] = [
   { id: "card", icon: "📖", title: "Oma's own recipe", blurb: "Photograph a recipe card or page, or type it in. I'll tidy it up." },
   { id: "ask", icon: "🎙", title: "Ask for a recipe", blurb: "Say what you're making and I'll write a new recipe and save it." },
-  { id: "dish", icon: "🍽", title: "Copy a dish", blurb: "Snap a dish you're enjoying and I'll work out the recipe and save it." },
+  { id: "dish", icon: "🍽", title: "Copy a dish", blurb: "Snap a dish you're enjoying and I'll work out a recipe for you to check." },
 ];
 
 export function AddRecipe() {
@@ -142,6 +144,18 @@ export function AddRecipe() {
     }
   }
 
+  // Copy a dish: the recipe comes back as a draft to check, with its own picture on the way and the
+  // photo of the dish offered as the recipe's photo instead.
+  function written(w: WrittenRecipe) {
+    setDraft(w.draft);
+    setMeta({ original_text: w.asked, card_image_path: null, ai_generated: true, from: "dish" });
+    setDish(w.photo ? { blob: w.photo, url: URL.createObjectURL(w.photo) } : null);
+    setPicture(null);
+    setPhotoChoice("picture");
+    picPromise.current = paint(w.draft);
+    requestAnimationFrame(() => document.getElementById("draft-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
   async function save() {
     if (!draft) return;
     setBusy("save");
@@ -152,7 +166,9 @@ export function AddRecipe() {
     try {
       const photo_path =
         photoChoice === "picture" ? picture : photoChoice === "card" && dish ? await uploadImage("photos", dish.blob) : null;
-      const slug = await createRecipe(cleaned, { ...meta, ai_generated: Boolean(meta.ai_generated), photo_path });
+      const { from: _from, ...stored } = meta;
+      void _from;
+      const slug = await createRecipe(cleaned, { ...stored, ai_generated: Boolean(meta.ai_generated), photo_path });
       try { localStorage.removeItem(WIP_KEY); } catch { /* ignore */ }
       // The picture is still being made: save now and let the recipe page put it on when it's ready.
       if (!photo_path && waitingForPicture && picPromise.current) {
@@ -170,11 +186,12 @@ export function AddRecipe() {
 
 
   const ready = text.trim().length > 0 || cards.length > 0;
+  const fromDish = meta.from === "dish";
   const waitingForPicture = picBusy && photoChoice === "picture";
   const willHavePhoto = (photoChoice === "picture" && Boolean(picture)) || (photoChoice === "card" && Boolean(dish));
 
   return (
-    <div className={`add${mode === "ask" || mode === "dish" ? " single" : ""}`}>
+    <div className={`add${mode === "ask" || (mode === "dish" && !draft) ? " single" : ""}`}>
       <section className="panel" aria-labelledby="in-h">
         <h1 id="in-h" style={{ fontSize: 30 }}>Add a recipe</h1>
 
@@ -250,7 +267,7 @@ export function AddRecipe() {
         )}
 
         {mode === "ask" && <AskForRecipe kind="ask" />}
-        {mode === "dish" && <AskForRecipe kind="dish" />}
+        {mode === "dish" && <AskForRecipe kind="dish" onWritten={written} />}
 
         {mode === "card" && error && <div className="error" role="alert">{error}</div>}
         {mode === "card" && text.trim() && !draft && busy === null && (
@@ -260,7 +277,7 @@ export function AddRecipe() {
         )}
       </section>
 
-      {(mode === "card" || !mode) && <section id="draft-panel" className={`panel${draft ? "" : " placeholder"}`} aria-labelledby="out-h" style={{ background: draft ? "#fff" : "var(--sand)" }}>
+      {(mode === "card" || !mode || (mode === "dish" && draft)) && <section id="draft-panel" className={`panel${draft ? "" : " placeholder"}`} aria-labelledby="out-h" style={{ background: draft ? "#fff" : "var(--sand)" }}>
         {!draft ? (
           <div style={{ display: "grid", gap: 10, padding: "30px 0", textAlign: "center" }}>
             <h2 id="out-h" style={{ fontSize: 24 }}>Your tidy recipe appears here</h2>
@@ -272,7 +289,7 @@ export function AddRecipe() {
         ) : (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span className="ai">{meta.ai_generated ? "✦ Written by AI. Change anything you like" : "✦ Tidied up. Check it over"}</span>
+              <span className="ai">{meta.ai_generated ? "✦ Here it is. Check it over" : "✦ Tidied up. Check it over"}</span>
               <span className="small">Draft</span>
             </div>
             <h2 id="out-h" className="sr-only" style={{ position: "absolute", left: -9999 }}>Recipe preview</h2>
@@ -289,9 +306,9 @@ export function AddRecipe() {
               {photoChoice === "card" && dish ? (
                 <div className="dish-found">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={dish.url} alt="Photo of the dish, taken from the card" />
+                  <img src={dish.url} alt={fromDish ? "Your photo of the dish" : "Photo of the dish, taken from the card"} />
                   <div style={{ display: "grid", gap: 6, alignContent: "center" }}>
-                    <b style={{ fontSize: 15 }}>Using the photo from the card</b>
+                    <b style={{ fontSize: 15 }}>{fromDish ? "Using your photo of the dish" : "Using the photo from the card"}</b>
                     <span className="small">You can change it later.</span>
                     <button type="button" className="btn alt small" style={{ justifySelf: "start" }} onClick={() => setPhotoChoice(picture ? "picture" : "own")}>
                       {picture ? "Use the new picture instead" : "Don't use it"}
@@ -318,7 +335,7 @@ export function AddRecipe() {
                       <button type="button" className="btn alt small" onClick={() => setPhotoChoice("picture")}>Use this picture</button>
                     )}
                     {dish && (
-                      <button type="button" className="btn alt small" onClick={() => setPhotoChoice("card")}>Use the photo from the card</button>
+                      <button type="button" className="btn alt small" onClick={() => setPhotoChoice("card")}>{fromDish ? "Use my photo of the dish" : "Use the photo from the card"}</button>
                     )}
                     {photoChoice !== "own" && (
                       <button type="button" className="btn alt small" onClick={() => setPhotoChoice("own")}>I&apos;ll take my own photo</button>

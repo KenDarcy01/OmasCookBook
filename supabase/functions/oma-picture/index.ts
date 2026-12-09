@@ -1,9 +1,12 @@
 // Oma's Cookbook: makes an appetising photo of the finished dish from the recipe itself.
-// Claude reads the recipe and writes a food-photography brief; Google's Gemini image model
-// ("Nano Banana") paints it. The picture is saved in the cookbook's own photo folder
+// Claude (Haiku: a short writing job) reads the recipe and writes a food-photography brief; Google's
+// Gemini image model ("Nano Banana") paints it. The picture is saved in the cookbook's own photo folder
 // (oma-photos/generated/) and its path returned, so the app can show it and Oma can keep it or try again.
+// With a slug (a saved recipe that has no photo yet), the picture is also put on that recipe here.
 // Only signed-in family editors (public.oma_editors) may call it. Secrets: ANTHROPIC_API_KEY
 // (+ ANTHROPIC_WORKSPACE_ID), GEMINI_API_KEY. Optional GEMINI_IMAGE_MODEL overrides the model.
+// Each model call logs one "oma_ai_usage" JSON line (tokens + estimated cost); the CoachSmart nightly
+// health report reads those lines from the function logs to show Oma AI spend per model.
 import Anthropic from "npm:@anthropic-ai/sdk@1.3.0";
 import { betaZodOutputFormat } from "npm:@anthropic-ai/sdk@1.3.0/helpers/beta/zod";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
@@ -11,6 +14,20 @@ import { z } from "npm:zod@4.6.7";
 
 const BUCKET = "oma-photos";
 const DEFAULT_MODEL = "gemini-3.1-flash-image";
+const BRIEF_MODEL = "claude-haiku-5-5";
+
+// USD per million tokens [input, output]. Gemini image output tokens are $60/M (~$0.067 per 1K image).
+const PRICES: Record<string, [number, number]> = {
+  "claude-haiku-5-5": [0.10, 0.50],
+  "claude-sonnet-5-5": [2, 10],
+  "claude-opus-5-5": [4, 20],
+  "gemini-3.1-flash-image": [0.50, 60],
+};
+function logUsage(kind: string, provider: string, model: string, input: number, output: number) {
+  const p = PRICES[model];
+  const cost = p ? (input * p[0] + output * p[1]) / 1e6 : null;
+  console.log(JSON.stringify({ oma_ai_usage: { kind, provider, model, input_tokens: input, output_tokens: output, cost_usd: cost } }));
+}
 
 const Body = z.object({
   title: z.string().min(1).max(200),
@@ -22,6 +39,9 @@ const Body = z.object({
   tip: z.string().max(1000).nullable().optional(),
   // Oma's wish for the picture, e.g. "on the blue willow plate" or "with custard". Optional.
   wish: z.string().max(400).nullable().optional(),
+  // A saved recipe with no photo yet: the picture is put on it here, so it lands even if the app is closed
+  // or reloaded before the answer gets back to it.
+  slug: z.string().max(200).nullable().optional(),
 });
 
 const Brief = z.object({
@@ -69,15 +89,15 @@ async function writeBrief(recipe: z.infer<typeof Body>): Promise<string> {
     recipe.wish && `Oma's wish for the picture: ${recipe.wish}`,
   ].filter(Boolean);
   try {
+    // Haiku has no server-side fallback, so no fallbacks/betas here.
     const message = await anthropic.beta.messages.parse({
-      model: "claude-opus-5-5",
+      model: BRIEF_MODEL,
       max_tokens: 4000,
       system: SYSTEM,
       output_config: { effort: "low", format: betaZodOutputFormat(Brief) },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       messages: [{ role: "user", content: `<recipe>\n${lines.join("\n\n")}\n</recipe>` }],
     });
+    logUsage("picture", "anthropic", message.model || BRIEF_MODEL, message.usage?.input_tokens ?? 0, message.usage?.output_tokens ?? 0);
     if (message.stop_reason === "refusal" || !message.parsed_output) throw new PictureError("I couldn't picture that one. Try again?", 422);
     return message.parsed_output.image_prompt;
   } catch (err) {
@@ -130,7 +150,13 @@ async function paint(prompt: string): Promise<{ bytes: Uint8Array; mimeType: str
       console.error("gemini", res.status, text.slice(0, 500));
       throw new PictureError("The picture maker had a hiccup. Please try again.");
     }
-    const data = JSON.parse(text) as { candidates?: { content?: { parts?: GeminiPart[] }; finishReason?: string }[] };
+    const data = JSON.parse(text) as {
+      candidates?: { content?: { parts?: GeminiPart[] }; finishReason?: string }[];
+      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+    };
+    const um = data.usageMetadata ?? {};
+    // Billed on success or not, so log before looking for the picture.
+    logUsage("picture", "google", model, um.promptTokenCount ?? 0, (um.candidatesTokenCount ?? 0) + (um.thoughtsTokenCount ?? 0));
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     for (const p of parts) {
       const b64 = p.inlineData?.data ?? p.inline_data?.data;
@@ -181,6 +207,12 @@ Deno.serve(async (req) => {
     if (error) {
       console.error("upload", error);
       throw new PictureError("The picture was made but couldn't be saved. Please try again.");
+    }
+    // Put it on the saved recipe too (as the signed-in editor, so the table's own policies apply).
+    if (parsed.data.slug) {
+      const { error: setError } = await supabase.from("oma_recipes").update({ photo_path: path })
+        .eq("slug", parsed.data.slug).is("photo_path", null);
+      if (setError) console.error("set photo", setError);
     }
     return json({ path, prompt });
   } catch (err) {

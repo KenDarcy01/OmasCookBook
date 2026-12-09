@@ -4,6 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { HoldToTalk } from "@/components/HoldToTalk";
 import { askForRecipe, type AskQuestion, createRecipe, shrinkImage } from "@/lib/data";
+import type { RecipeDraft } from "@/lib/recipe";
+
+/** A recipe the helper wrote, handed back for checking before it's saved, with the dish photo it was worked out from. */
+export type WrittenRecipe = { draft: RecipeDraft; asked: string; photo: Blob | null };
 
 /** Questions the recipe helper wants answered before it writes a new recipe. */
 type Asking = { request: string; photo: Blob | null; questions: AskQuestion[]; answers: string[] };
@@ -11,11 +15,12 @@ type Asking = { request: string; photo: Blob | null; questions: AskQuestion[]; a
 /**
  * Ask the AI for a new recipe and save it straight into the cookbook (admins only; the page that shows this is gated).
  * kind "ask": hold the mic and say what you're making. kind "dish": a photo of a plate, to work out how to make it.
- * If the helper needs to know more, it asks first. Once written, the recipe is saved (marked as written by AI)
+ * If the helper needs to know more, it asks first. Once written, the recipe is saved (flagged ai_generated for the book; nothing is shown in the app)
  * and opened, where it can be edited or deleted; its picture is made there.
  * `compact` is the slimmer version on the recipe list: just the mic.
+ * With `onWritten`, nothing is saved here: the written recipe is handed back as a draft to check first.
  */
-export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; compact?: boolean }) {
+export function AskForRecipe({ kind, compact = false, onWritten }: { kind: "ask" | "dish"; compact?: boolean; onWritten?: (w: WrittenRecipe) => void }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -48,13 +53,19 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
         setBusy(null);
         return;
       }
-      setBusy("saving");
-      const { questions: _unused, ...recipe } = result.draft;
-      void _unused;
       const asked = [
         pic ? `Worked out from a photo of the dish${req ? `: ${req}` : ""}` : `Asked for: ${req}`,
         ...qa.filter((x) => x.answer.trim()).map((x) => `${x.question} ${x.answer.trim()}`),
       ].join("\n");
+      if (onWritten) {
+        setBusy(null);
+        setAsking(null);
+        onWritten({ draft: result.draft, asked, photo: pic });
+        return;
+      }
+      setBusy("saving");
+      const { questions: _unused, ...recipe } = result.draft;
+      void _unused;
       const slug = await createRecipe(
         { ...recipe, ingredients: recipe.ingredients.filter((i) => i.name.trim()), steps: recipe.steps.filter((s) => s.trim()) },
         { original_text: asked, card_image_path: null, photo_path: null, ai_generated: true },
@@ -207,7 +218,9 @@ export function AskForRecipe({ kind, compact = false }: { kind: "ask" | "dish"; 
           ) : (
             <button type="button" className="btn" onClick={() => ask(text, photo.blob)}>✦ Work out the recipe</button>
           )}
-          <p className="small" style={{ margin: 0 }}>It goes straight into the cookbook, marked as written by AI. You can change it after.</p>
+          <p className="small" style={{ margin: 0 }}>
+            {onWritten ? "You'll get to check it over, with a picture, before anything is saved." : "It goes straight into the cookbook. You can change it after."}
+          </p>
         </>
       )}
       {error && <div className="error" role="alert">{error}</div>}
