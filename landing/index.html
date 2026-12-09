@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#fffaf2">
 <meta property="og:title" content="Oma's Cookbook">
 <meta property="og:description" content="Oma's handwritten recipe book, saved for the whole family.">
-<meta property="og:image" content="https://omascookbook.app/img/dishes/walnut-coffee-cake.webp">
+<meta property="og:image" content="https://omascookbook.app/img/book-cover.webp">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <link rel="preload" href="/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,6 +20,7 @@
 
 <header class="nav" id="nav"><div class="wrap">
   <a class="brand" href="/"><img src="/icon.svg" alt="" width="34" height="34">Oma's Cookbook</a>
+  <a class="link" href="#book">The book</a>
   <a class="link" href="#story">Oma's story</a>
   <a class="link" href="#how">How it works</a>
   <a class="link" href="#recipes">Recipes</a>
@@ -27,16 +28,16 @@
 </div></header>
 
 <main id="main">
-  <section class="hero">
+  <section class="hero hero-book" id="book">
     <div class="wrap">
       <div>
-        <span class="hand eyebrow">from Oma's kitchen to yours</span>
-        <h1>Every recipe Oma loves, <em>saved</em> for the family.</h1>
-        <p class="lede">The cakes, the bakes and the desserts from Oma's well-loved recipe book, tidied up, beautifully photographed and kept safe in one place, so the whole family can bake them for years to come.</p>
+        <span class="hand eyebrow">now a real book!</span>
+        <h1>Oma's recipes, <em>in print</em> at last.</h1>
+        <p class="lede">All of Oma's cakes, bakes and desserts in a beautiful hardback cookbook, with her tips in the margins. Coming soon on Amazon, and every recipe is still free to read right here and in the app.</p>
         <div class="ctas">
-          <a class="btn" href="/recipes/">Open the cookbook
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn ghost" href="#app">Get the app</a>
+          <!-- Amazon placeholder: when the hardback is live, add href="<Amazon link>" target="_blank" rel="noopener", remove aria-disabled, and change "coming soon on" to "Buy it on". -->
+          <a class="amz" id="amazon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5 2.5 2.5 0 0 0 6.5 24H19"/><path d="M8 7h7"/></svg><span><small>Hardback · coming soon on</small><strong>Amazon</strong></span></a>
+          <a class="btn ghost" href="/recipes/">Open the cookbook</a>
         </div>
         <div class="trust">
           <div class="stack" aria-hidden="true">
@@ -53,22 +54,9 @@
         <figure class="polaroid p1"><img src="/img/dishes/red-velvet-cake.webp" alt=""><span>Red velvet</span></figure>
         <figure class="polaroid p2"><img src="/img/dishes/chocolate-eclairs.webp" alt=""><span>Éclairs!</span></figure>
         <figure class="polaroid p3"><img src="/img/dishes/tiramisu-trifle.webp" alt=""><span>Tiramisu trifle</span></figure>
-        <div class="sticker">Made with<br>love<br>&amp; butter</div>
-        <div class="phone"><div class="screen">
-          <img class="shot" src="/img/dishes/upside-down-caramel-banana-cake.webp" alt="">
-          <div class="body">
-            <span class="tag">Cakes</span>
-            <h3>Upside Down Caramel Banana Cake</h3>
-            <div class="meta"><span>Serves 8</span><span>180°C · Gas 4</span></div>
-            <ul>
-              <li><b>Bananas</b><span>3 <small>3–4 bananas</small></span></li>
-              <li><b>Light brown sugar</b><span>100 g</span></li>
-              <li><b>Vanilla extract</b><span>½ tsp <small>a dash</small></span></li>
-              <li><b>Sea salt</b><span>¼ tsp</span></li>
-            </ul>
-            <div class="note">Turn it out while it's still warm, or the caramel sticks!</div>
-          </div>
-        </div></div>
+        <div class="sticker">Coming<br>soon to<br>Amazon</div>
+        <div class="stagebook"><span class="book3d"><img src="/img/book-cover.webp" alt="The cover of Oma's Cookbook, the hardback" width="660" height="878"></span></div>
+        <div class="book-facts"><b>Hardback</b> · 39 recipes · 96 pages</div>
       </div>
     </div>
   </section>
