@@ -353,7 +353,8 @@ export type PictureRecipe = Pick<RecipeDraft, "title" | "subtitle" | "category" 
  * The picture is already saved in the photo folder; the returned path can be used as a recipe's photo_path.
  * `wish` is Oma's optional note on how it should look, e.g. "on the blue willow plate".
  */
-export async function makePicture(recipe: PictureRecipe, wish?: string): Promise<string> {
+/** Make a picture of the dish. With `slug` (a saved recipe that has no photo yet), the server puts it on the recipe too. */
+export async function makePicture(recipe: PictureRecipe, wish?: string, slug?: string): Promise<string> {
   await requireAiConsent();
   const body = {
     title: recipe.title.trim() || "Oma's dish",
@@ -366,6 +367,7 @@ export async function makePicture(recipe: PictureRecipe, wish?: string): Promise
     steps: recipe.steps.filter((s) => s.trim()),
     tip: recipe.tip,
     wish: wish?.trim() || null,
+    slug: slug ?? null,
   };
   const { data, error } = await supabase().functions.invoke("oma-picture", { body });
   if (error) {

@@ -22,6 +22,9 @@ const Body = z.object({
   tip: z.string().max(1000).nullable().optional(),
   // Oma's wish for the picture, e.g. "on the blue willow plate" or "with custard". Optional.
   wish: z.string().max(400).nullable().optional(),
+  // A saved recipe with no photo yet: the picture is put on it here, so it lands even if the app is closed
+  // or reloaded before the answer gets back to it.
+  slug: z.string().max(200).nullable().optional(),
 });
 
 const Brief = z.object({
@@ -181,6 +184,11 @@ Deno.serve(async (req) => {
     if (error) {
       console.error("upload", error);
       throw new PictureError("The picture was made but couldn't be saved. Please try again.");
+    }
+    if (parsed.data.slug) {
+      const { error: setError } = await supabase.from("oma_recipes").update({ photo_path: path })
+        .eq("slug", parsed.data.slug).is("photo_path", null);
+      if (setError) console.error("set photo", setError);
     }
     return json({ path, prompt });
   } catch (err) {

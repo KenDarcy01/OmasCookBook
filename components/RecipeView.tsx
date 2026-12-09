@@ -108,7 +108,7 @@ export function RecipeView() {
     setAutoPic("busy");
     // A picture already on its way from the Add page is used instead of starting another one.
     const pending = takePendingPicture(recipe.slug);
-    (pending ? pending.then((p) => p ?? makePicture(recipe)) : makePicture(recipe))
+    (pending ? pending.then((p) => p ?? makePicture(recipe, "", recipe.slug)) : makePicture(recipe, "", recipe.slug))
       .then(async (path) => {
         await setRecipePhoto(recipe.slug, path);
         setRecipe((r) => (r ? { ...r, photo_path: path } : r));
