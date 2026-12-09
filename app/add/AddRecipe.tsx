@@ -12,7 +12,8 @@ import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 
 // Work in progress is kept on this device, so a closed tab or a lost signal doesn't lose Oma's typing.
 const WIP_KEY = "oma-cookbook:v1:add-draft";
-// `from`: "dish" when the AI worked the recipe out from a photo of a dish (so it's marked as written by AI unless Oma says not).
+// `from`: "dish" when the AI worked the recipe out from a photo of a dish. ai_generated is never shown in the app;
+// it is kept for the printed book's AI-content notice.
 type Meta = { original_text: string | null; card_image_path: string | null; ai_generated?: boolean; from?: "card" | "dish" };
 type Wip = { text: string; draft: RecipeDraft | null; picture: string | null; meta: Meta };
 const NO_META: Meta = { original_text: null, card_image_path: null, ai_generated: false };
@@ -288,7 +289,7 @@ export function AddRecipe() {
         ) : (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span className="ai">{meta.ai_generated ? "✦ Written by AI. Change anything you like" : "✦ Tidied up. Check it over"}</span>
+              <span className="ai">{meta.ai_generated ? "✦ Here it is. Check it over" : "✦ Tidied up. Check it over"}</span>
               <span className="small">Draft</span>
             </div>
             <h2 id="out-h" className="sr-only" style={{ position: "absolute", left: -9999 }}>Recipe preview</h2>
@@ -345,13 +346,6 @@ export function AddRecipe() {
             </div>
 
             <RecipeFields draft={draft} setDraft={setDraft} aiWritten={Boolean(meta.ai_generated)} />
-
-            {fromDish && (
-              <label className="check-row">
-                <input type="checkbox" checked={Boolean(meta.ai_generated)} onChange={(e) => setMeta((m) => ({ ...m, ai_generated: e.target.checked }))} />
-                <span>Show &ldquo;Recipe written by AI&rdquo; on it <span className="small">(untick if it&apos;s really your own recipe)</span></span>
-              </label>
-            )}
 
             <div className="ask-row">
               <button type="button" className="btn" onClick={save} disabled={busy !== null || !draft.title.trim()}>

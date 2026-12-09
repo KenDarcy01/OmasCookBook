@@ -103,7 +103,7 @@ export function EditRecipe() {
 
       <label className="check-row">
         <input type="checkbox" checked={Boolean(draft.ai_generated)} onChange={(e) => setDraft((d) => d && { ...d, ai_generated: e.target.checked })} />
-        <span>Show &ldquo;Recipe written by AI&rdquo; on it <span className="small">(for recipes the AI wrote, not Oma&apos;s own)</span></span>
+        <span>Written by AI <span className="small">(not shown in the app; only used for the printed book&apos;s AI notice)</span></span>
       </label>
 
       {error && <div className="error" role="alert">{error}</div>}

@@ -15,7 +15,7 @@ type Asking = { request: string; photo: Blob | null; questions: AskQuestion[]; a
 /**
  * Ask the AI for a new recipe and save it straight into the cookbook (admins only; the page that shows this is gated).
  * kind "ask": hold the mic and say what you're making. kind "dish": a photo of a plate, to work out how to make it.
- * If the helper needs to know more, it asks first. Once written, the recipe is saved (marked as written by AI)
+ * If the helper needs to know more, it asks first. Once written, the recipe is saved (flagged ai_generated for the book; nothing is shown in the app)
  * and opened, where it can be edited or deleted; its picture is made there.
  * `compact` is the slimmer version on the recipe list: just the mic.
  * With `onWritten`, nothing is saved here: the written recipe is handed back as a draft to check first.
@@ -219,7 +219,7 @@ export function AskForRecipe({ kind, compact = false, onWritten }: { kind: "ask"
             <button type="button" className="btn" onClick={() => ask(text, photo.blob)}>✦ Work out the recipe</button>
           )}
           <p className="small" style={{ margin: 0 }}>
-            {onWritten ? "You'll get to check it over, with a picture, before anything is saved." : "It goes straight into the cookbook, marked as written by AI. You can change it after."}
+            {onWritten ? "You'll get to check it over, with a picture, before anything is saved." : "It goes straight into the cookbook. You can change it after."}
           </p>
         </>
       )}

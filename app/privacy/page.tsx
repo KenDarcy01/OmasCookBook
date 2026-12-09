@@ -50,8 +50,7 @@ export default function Page() {
         <li>
           <b>Anthropic</b> provides the AI recipe helper. When an admin taps &ldquo;Tidy it up&rdquo; or asks the helper for a recipe, what they
           typed or said, their answers to its questions, and any photo they give it (a recipe card, or a dish they want to recreate) are sent
-          to this AI. It also reads a recipe to describe the finished dish for the picture maker. Recipes the helper writes from scratch are
-          marked &ldquo;Recipe written by AI&rdquo;. The app asks each admin before the AI helpers are first used, and they can turn them off
+          to this AI. It also reads a recipe to describe the finished dish for the picture maker. The app asks each admin before the AI helpers are first used, and they can turn them off
           under <Link href="/account/">Account</Link>. Names, email addresses and account details are never sent.
         </li>
         <li>
