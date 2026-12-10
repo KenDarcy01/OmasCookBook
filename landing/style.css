@@ -261,7 +261,7 @@ footer a{color:var(--body);text-decoration:none}footer a:hover{color:var(--plum)
 @media (max-width:600px) and (prefers-reduced-motion:reduce){.mobile-cta{transition:none}}
 
 /* ---------- the printed book (placeholder until it's on Amazon) ---------- */
-.book3d{display:block;width:var(--bw,440px);max-width:100%;height:auto}
+.book3d{display:block;width:var(--bw,370px);max-width:100%;height:auto}
 .amz{display:inline-flex;align-items:center;gap:12px;background:#131921;color:#fff;text-decoration:none;border-radius:14px;padding:11px 22px 11px 16px;box-shadow:0 0 0 1px rgba(255,255,255,.12);transition:transform .15s}
 a.amz[href]:hover{transform:translateY(-2px)}
 .amz[aria-disabled="true"]{cursor:default}
@@ -274,12 +274,13 @@ a.amz[href]:hover{transform:translateY(-2px)}
 .bookfeature{background:var(--night);color:#f4ebe0;padding:90px 0;position:relative;overflow:hidden}
 .bookfeature::before{content:"";position:absolute;width:720px;height:720px;left:-160px;top:-200px;background:radial-gradient(circle,rgba(243,200,83,.28),transparent 62%)}
 .bookfeature .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:70px;align-items:center;position:relative}
-.bookfeature .stage{display:grid;place-items:center;position:relative;padding:20px 0}
-.bookfeature .soon{position:absolute;right:6%;top:12%;font-size:28px;z-index:2;transform:rotate(8deg)}
+.bookfeature .stage{display:grid;place-items:center}
+.bookfeature .bookwrap{position:relative}
+.bookfeature .soon{position:absolute;right:-14%;top:-3%;font-size:28px;z-index:2;transform:rotate(8deg)}
 .bookfeature .kicker{color:var(--butter)}
 .bookfeature h2{font-size:clamp(38px,4.8vw,60px);color:#fff}
 .bookfeature h2 em{font-style:normal;color:var(--butter)}
 .bookfeature p{color:#cbbfd2;font-size:19px;margin-top:16px;max-width:30em}
 .bookfeature .note{font-family:"Caveat",cursive;font-size:24px;color:var(--butter);margin-top:16px}
-@media (max-width:860px){.bookfeature .wrap{grid-template-columns:1fr;gap:36px}.bookfeature{padding:56px 0}.bookfeature .book3d{--bw:300px}.bookfeature h2{font-size:34px}.bookfeature p{font-size:17px}}
-@media (max-width:600px){.bookfeature .soon{font-size:22px;right:0;top:4%}.bookfeature .amz{width:100%;justify-content:center}}
+@media (max-width:860px){.bookfeature .wrap{grid-template-columns:1fr;gap:28px}.bookfeature{padding:40px 0 48px}.bookfeature .book3d{--bw:min(76vw,340px)}.bookfeature h2{font-size:34px}.bookfeature p{font-size:17px}}
+@media (max-width:600px){.bookfeature .soon{font-size:20px;right:-13%;top:-4%}.bookfeature .amz{width:100%;justify-content:center}}
