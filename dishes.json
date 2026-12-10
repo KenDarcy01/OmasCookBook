@@ -1,0 +1,282 @@
+[
+  {
+    "slug": "chocolate-cherry-layer-cake",
+    "title": "Chocolate Cherry Layer Cake",
+    "subtitle": "A home version of a Black Forest-style cake: two layers of moist chocolate sponge with whipped cream and glossy cherry topping",
+    "category": "Cakes",
+    "img": "/img/dishes/chocolate-cherry-layer-cake.webp"
+  },
+  {
+    "slug": "pancakes",
+    "title": "Pancakes",
+    "subtitle": "Fluffy pancakes, lovely with strawberry, blueberry & banana, banana, honey & ice cream, or Nutella, strawberry & cream",
+    "category": "Desserts",
+    "img": "/img/dishes/pancakes.webp"
+  },
+  {
+    "slug": "salted-caramel-sauce",
+    "title": "Salted Caramel Sauce",
+    "subtitle": "Smooth golden caramel with a pinch of salt",
+    "category": "Desserts",
+    "img": "/img/dishes/salted-caramel-sauce.webp"
+  },
+  {
+    "slug": "quiche-lorraine",
+    "title": "Quiche Lorraine",
+    "subtitle": "Rasher and Gruyère quiche with cherry tomatoes",
+    "category": "Savoury bakes",
+    "img": "/img/dishes/quiche-lorraine.webp"
+  },
+  {
+    "slug": "chocolate-brownies",
+    "title": "Chocolate Brownies",
+    "subtitle": "Squidgy dark chocolate brownies with white chocolate chunks",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/chocolate-brownies.webp"
+  },
+  {
+    "slug": "sticky-toffee-pudding",
+    "title": "Sticky Toffee Pudding",
+    "subtitle": "Date sponge with a rich toffee sauce",
+    "category": "Desserts",
+    "img": "/img/dishes/sticky-toffee-pudding.webp"
+  },
+  {
+    "slug": "no-bake-granola-bar-bites",
+    "title": "No Bake Granola Bar Bites",
+    "subtitle": "Oaty peanut butter balls with chocolate chips and coconut",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/no-bake-granola-bar-bites.webp"
+  },
+  {
+    "slug": "apple-turnovers",
+    "title": "Apple Turnovers",
+    "subtitle": "Puff pastry parcels with a cinnamon apple filling",
+    "category": "Desserts",
+    "img": "/img/dishes/apple-turnovers.webp"
+  },
+  {
+    "slug": "mini-deep-dish-pizzas",
+    "title": "Mini Deep Dish Pizzas",
+    "subtitle": "Little tortilla pizzas baked in a cupcake tin",
+    "category": "Savoury bakes",
+    "img": "/img/dishes/mini-deep-dish-pizzas.webp"
+  },
+  {
+    "slug": "madeleines",
+    "title": "Madeleines",
+    "subtitle": "Little lemony French sponges with a nice hump in the centre",
+    "category": "Cakes",
+    "img": "/img/dishes/madeleines.webp"
+  },
+  {
+    "slug": "kinder-bueno-cupcakes",
+    "title": "Kinder Bueno Cupcakes",
+    "subtitle": "Chocolate cupcakes with Kinder chocolate buttercream",
+    "category": "Cupcakes & muffins",
+    "img": "/img/dishes/kinder-bueno-cupcakes.webp"
+  },
+  {
+    "slug": "pepperoni-mozzarella-camembert-wreath",
+    "title": "Pepperoni, Mozzarella Camembert Wreath",
+    "subtitle": "Pizza dough wreath round a baked Camembert",
+    "category": "Savoury bakes",
+    "img": "/img/dishes/pepperoni-mozzarella-camembert-wreath.webp"
+  },
+  {
+    "slug": "garlic-dough-balls",
+    "title": "Garlic Dough Balls",
+    "subtitle": "Soft little dough balls tossed in garlic butter",
+    "category": "Savoury bakes",
+    "img": "/img/dishes/garlic-dough-balls.webp"
+  },
+  {
+    "slug": "gingerbread-men",
+    "title": "Gingerbread Men",
+    "subtitle": "Spiced Christmas biscuits for cutting into men, snowmen and trees",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/gingerbread-men.webp"
+  },
+  {
+    "slug": "reindeer-rice-krispie-treats",
+    "title": "Reindeer Rice Krispie Treats",
+    "subtitle": "No-bake Christmas reindeer with pretzel antlers and a red-nosed Rudolph",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/reindeer-rice-krispie-treats.webp"
+  },
+  {
+    "slug": "easter-chocolate-cornflake-nests",
+    "title": "Easter Chocolate Cornflake Nests",
+    "subtitle": "Mars bar and cornflake nests topped with mini Easter eggs",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/easter-chocolate-cornflake-nests.webp"
+  },
+  {
+    "slug": "oatmeal-coconut-cookies",
+    "title": "Oatmeal Coconut Cookies",
+    "subtitle": "Chewy oat and coconut biscuits with a touch of treacle",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/oatmeal-coconut-cookies.webp"
+  },
+  {
+    "slug": "master-muffins",
+    "title": "Master Muffins",
+    "subtitle": "One simple batter with lots of ways to vary it",
+    "category": "Cupcakes & muffins",
+    "img": "/img/dishes/master-muffins.webp"
+  },
+  {
+    "slug": "lemon-blueberry-muffins",
+    "title": "Lemon Blueberry Muffins",
+    "subtitle": "Zesty muffins with fresh blueberries and a crunchy sugar top",
+    "category": "Cupcakes & muffins",
+    "img": "/img/dishes/lemon-blueberry-muffins.webp"
+  },
+  {
+    "slug": "white-chocolate-raspberry-muffins",
+    "title": "White Chocolate Raspberry Muffins",
+    "subtitle": "Soft muffins with fresh raspberries and white chocolate drops",
+    "category": "Cupcakes & muffins",
+    "img": "/img/dishes/white-chocolate-raspberry-muffins.webp"
+  },
+  {
+    "slug": "banana-nut-muffins",
+    "title": "Banana Nut Muffins",
+    "subtitle": "Banana muffins with a crunchy brown sugar walnut topping",
+    "category": "Cupcakes & muffins",
+    "img": "/img/dishes/banana-nut-muffins.webp"
+  },
+  {
+    "slug": "meringue-kisses",
+    "title": "Meringue Kisses",
+    "subtitle": "Little pink and white meringues sandwiched with cream and raspberry jam",
+    "category": "Desserts",
+    "img": "/img/dishes/meringue-kisses.webp"
+  },
+  {
+    "slug": "oreo-fudge-ice-cream-sandwich-cake",
+    "title": "Oreo Fudge Ice Cream Sandwich Cake",
+    "subtitle": "No-bake layered ice cream cake with Oreos, chocolate and salted caramel",
+    "category": "Desserts",
+    "img": "/img/dishes/oreo-fudge-ice-cream-sandwich-cake.webp"
+  },
+  {
+    "slug": "baked-chocolate-raspberry-tart",
+    "title": "Baked Chocolate Raspberry Tart",
+    "subtitle": "Rich dark chocolate tart in sweet pastry, topped with fresh raspberries",
+    "category": "Desserts",
+    "img": "/img/dishes/baked-chocolate-raspberry-tart.webp"
+  },
+  {
+    "slug": "lemon-meringue-pie",
+    "title": "Lemon Meringue Pie",
+    "subtitle": "Crisp pastry, lemon curd filling and a golden meringue",
+    "category": "Desserts",
+    "img": "/img/dishes/lemon-meringue-pie.webp"
+  },
+  {
+    "slug": "large-party-pavlova",
+    "title": "Large Party Pavlova",
+    "subtitle": "Extra large meringue with whipped cream and summer berries",
+    "category": "Desserts",
+    "img": "/img/dishes/large-party-pavlova.webp"
+  },
+  {
+    "slug": "blackberry-meringue-roulade",
+    "title": "Blackberry Meringue Roulade",
+    "subtitle": "Rolled meringue with whipped cream, blackberries and blackberry coulis",
+    "category": "Desserts",
+    "img": "/img/dishes/blackberry-meringue-roulade.webp"
+  },
+  {
+    "slug": "chocolate-tiramisu-cake",
+    "title": "Chocolate Tiramisu Cake",
+    "subtitle": "Four-layer chocolate sponge with coffee-amaretto syrup and mascarpone icing",
+    "category": "Cakes",
+    "img": "/img/dishes/chocolate-tiramisu-cake.webp"
+  },
+  {
+    "slug": "tiramisu-trifle",
+    "title": "Tiramisu Trifle",
+    "subtitle": "Coffee and Amaretto trifle with mascarpone, custard and chocolate",
+    "category": "Desserts",
+    "img": "/img/dishes/tiramisu-trifle.webp"
+  },
+  {
+    "slug": "chocolate-eclairs",
+    "title": "Chocolate Eclairs",
+    "subtitle": "Choux pastry fingers with whipped cream and a dark chocolate top",
+    "category": "Desserts",
+    "img": "/img/dishes/chocolate-eclairs.webp"
+  },
+  {
+    "slug": "coffee-walnut-cupcakes",
+    "title": "Coffee & Walnut Cupcakes",
+    "subtitle": "Coffee sponge with walnuts and a coffee butter icing",
+    "category": "Cupcakes & muffins",
+    "img": "/img/dishes/coffee-walnut-cupcakes.webp"
+  },
+  {
+    "slug": "ultimate-chocolate-gateau",
+    "title": "Ultimate Chocolate Gateau",
+    "subtitle": "Three-layer chocolate sponge with chocolate buttercream and chocolate triangles",
+    "category": "Cakes",
+    "img": "/img/dishes/ultimate-chocolate-gateau.webp"
+  },
+  {
+    "slug": "chocolate-and-salted-caramel-loaf-cake",
+    "title": "Chocolate and Salted Caramel Loaf Cake",
+    "subtitle": "Chocolate loaf with caramel buttercream and pretzels on top",
+    "category": "Cakes",
+    "img": "/img/dishes/chocolate-and-salted-caramel-loaf-cake.webp"
+  },
+  {
+    "slug": "upside-down-caramel-banana-cake",
+    "title": "Upside Down Caramel Banana Cake",
+    "subtitle": "Bananas baked in a buttery caramel, turned out warm",
+    "category": "Cakes",
+    "img": "/img/dishes/upside-down-caramel-banana-cake.webp"
+  },
+  {
+    "slug": "red-velvet-cake",
+    "title": "Red Velvet Cake",
+    "subtitle": "Two-layer red velvet with cream cheese frosting and chocolate-dipped strawberries",
+    "category": "Cakes",
+    "img": "/img/dishes/red-velvet-cake.webp"
+  },
+  {
+    "slug": "walnut-coffee-cake",
+    "title": "Walnut & Coffee Cake",
+    "subtitle": "Three-layer walnut sponge with vanilla cream and coffee butter icing",
+    "category": "Cakes",
+    "img": "/img/dishes/walnut-coffee-cake.webp"
+  },
+  {
+    "slug": "chocolate-fudge-frosting",
+    "title": "Chocolate Fudge Frosting",
+    "subtitle": "Rich, glossy chocolate ganache frosting for a layer cake",
+    "category": "Cakes",
+    "img": "/img/dishes/chocolate-fudge-frosting.webp"
+  },
+  {
+    "slug": "moist-chocolate-cake",
+    "title": "Moist Chocolate Cake",
+    "subtitle": "Two-layer chocolate sponge made with sour cream and hot coffee",
+    "category": "Cakes",
+    "img": "/img/dishes/moist-chocolate-cake.webp"
+  },
+  {
+    "slug": "crunchie-chocolate-biscuit-cake",
+    "title": "Crunchie Chocolate Biscuit Cake",
+    "subtitle": "No-bake fridge cake with Crunchie bars and digestives",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/crunchie-chocolate-biscuit-cake.webp"
+  },
+  {
+    "slug": "mini-egg-chocolate-biscuit-cake-2",
+    "title": "Mini Egg Chocolate Biscuit Cake",
+    "subtitle": "No-bake Easter biscuit cake with mini eggs and marshmallows",
+    "category": "Traybakes & biscuits",
+    "img": "/img/dishes/mini-egg-chocolate-biscuit-cake-2.webp"
+  }
+]
