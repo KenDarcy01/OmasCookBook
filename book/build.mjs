@@ -11,93 +11,44 @@ import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { coverHtml, COVER_STYLES } from "./covers.mjs";
+import { exists, loadRecipes as load, photoFile as photo, esc, prettyCount, formatAmount, formatMinutes } from "./recipes.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const OUT = path.join(HERE, "out");
-const CACHE = path.join(HERE, ".cache");
-const SUPABASE_URL = "https://fpgrghfzlpfxoshlamjo.supabase.co";
-// Public by design: row-level security only allows reading published recipes with this key.
-const KEY = "sb_publishable_NPOaC0P4Yx5KfJ2f7NHKtQ_oK317wRY";
 
 const book = JSON.parse(await readFile(path.join(HERE, "book.json"), "utf8"));
 const useSamples = process.argv.includes("--samples");
+const loadRecipes = () => load(useSamples);
+const photoFile = (r) => photo(r, useSamples);
 // --hardcover builds the case-laminate hardback (KDP has no 8 x 10 hardback, so 8.25 x 11);
 // its files are prefixed "hardcover-". The default is the 8 x 10 paperback.
 // --lulu builds the family gift edition for Lulu: 8.5 x 11 casewrap hardback, bleed on all four page edges,
 // and book.json giftDedication in place of the public dedication. Its files are prefixed "lulu-".
 const LULU = process.argv.includes("--lulu");
+// --a4 builds the gift edition as plain A4 pages with no bleed, for office-style print-and-bind shops
+// (front and back covers come out as a two-panel cover PDF; files are prefixed "a4-").
+const A4 = process.argv.includes("--a4");
+// --gift swaps in book.json giftDedication for any build (e.g. "--hardcover --gift" for a short-lived
+// family run on KDP); its files get "gift-" after the edition prefix.
+const GIFT = LULU || A4 || process.argv.includes("--gift");
 const HARD = LULU || process.argv.includes("--hardcover");
-const PRE = LULU ? "lulu-" : HARD ? "hardcover-" : "";
-if (LULU && book.giftDedication) book.dedication = book.giftDedication;
+const PRE = (A4 ? "a4-" : LULU ? "lulu-" : HARD ? "hardcover-" : "") + (GIFT && !LULU && !A4 ? "gift-" : "");
+if (GIFT && book.giftDedication) book.dedication = book.giftDedication;
 // KDP: premium colour on white paper, spine = pages x 0.002347 in (hardcover adds 0.189 in of board).
-const TRIM_W = LULU ? 8.5 : HARD ? 8.25 : 8, TRIM_H = HARD ? 11 : 10, BLEED = 0.125, SPINE_PER_PAGE = 0.002347;
+const TRIM_W = A4 ? 8.268 : LULU ? 8.5 : HARD ? 8.25 : 8, TRIM_H = A4 ? 11.693 : HARD ? 11 : 10, BLEED = A4 ? 0 : 0.125, SPINE_PER_PAGE = 0.002347;
 const PAGE_W = TRIM_W + (LULU ? 2 : 1) * BLEED;
 // Hardcover wrap (KDP cover calculator rules): each board is the trim plus 0.197 in wide and 0.236 in tall,
 // the printed paper wraps 0.591 in round the board edges, and a 0.4 in hinge beside the spine stays clear of text.
 // Lulu casewrap (Lulu book creation guide): 0.75 in wrap plus 0.125 in bleed round the boards, spine 0.5 in
 // for 85-140 pages, hinge about 0.25 in. Lulu shows the exact size at upload; change it here if it differs.
-const COVER = LULU
+const COVER = A4
+  ? { panelW: TRIM_W, panelH: TRIM_H, edge: 0, hinge: 0, spine: () => 0 }
+  : LULU
   ? { panelW: TRIM_W, panelH: TRIM_H, edge: 0.875, hinge: 0.25, spine: (n) => (n <= 84 ? 0.25 : n <= 140 ? 0.5 : n <= 168 ? 0.625 : 0.75) }
   : HARD
   ? { panelW: TRIM_W + 0.197, panelH: TRIM_H + 0.236, edge: 0.591, hinge: 0.4, spine: (n) => n * SPINE_PER_PAGE + 0.189 }
   : { panelW: TRIM_W, panelH: TRIM_H, edge: BLEED, hinge: 0, spine: (n) => n * SPINE_PER_PAGE };
-
-async function exists(p) { try { await access(p); return true; } catch { return false; } }
-
-async function loadRecipes() {
-  if (useSamples) {
-    const { SAMPLE_RECIPES } = await import(pathToFileURL(path.join(ROOT, "lib/samples.ts")).href);
-    // Repeat the samples with a long method so overflow pages get exercised.
-    const long = { ...SAMPLE_RECIPES[0], slug: "long-test", title: "A Very Long Test Recipe", steps: Array.from({ length: 30 }, (_, i) => `Step ${i + 1}: ` + "Beat the butter and sugar together until pale and fluffy, then add the eggs one at a time. ".repeat(1 + (i % 2))) };
-    return [...SAMPLE_RECIPES, long, ...SAMPLE_RECIPES.map((r) => ({ ...r, slug: r.slug + "-2", title: r.title + " Again" }))];
-  }
-  const cols = "slug,title,subtitle,category,season,yield_amount,yield_unit,total_minutes,oven_c,gas_mark,difficulty,ingredients,steps,tip,photo_path,ai_generated,created_at";
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/oma_recipes?select=${cols}&published=eq.true&order=title.asc`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
-  if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
-  return res.json();
-}
-
-async function photoFile(r) {
-  if (!r.photo_path) return null;
-  await mkdir(CACHE, { recursive: true });
-  const file = path.join(CACHE, r.photo_path.replace(/[^a-z0-9.]+/gi, "_"));
-  if (!(await exists(file))) {
-    if (useSamples) return null;
-    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/public/oma-photos/${r.photo_path}`);
-    if (!res.ok) { console.warn(`photo ${r.photo_path}: ${res.status}`); return null; }
-    await writeFile(file, Buffer.from(await res.arrayBuffer()));
-  }
-  return pathToFileURL(file).href;
-}
-
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
-// Same rules as lib/recipe.ts formatAmount, kept here so the book has no build step.
-const FRACTIONS = [[0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"], [0.75, "¾"]];
-function prettyCount(v) {
-  const whole = Math.floor(v), frac = v - whole;
-  if (frac < 0.08) return String(whole);
-  if (frac > 0.92) return String(whole + 1);
-  let best = FRACTIONS[0];
-  for (const f of FRACTIONS) if (Math.abs(f[0] - frac) < Math.abs(best[0] - frac)) best = f;
-  return (whole ? String(whole) : "") + best[1];
-}
-function formatAmount(amount, unit) {
-  const u = (unit || "").trim();
-  if (amount == null) return "";
-  if (u === "g" || u === "ml") {
-    if (amount >= 1000) return `${Math.round(amount / 100) / 10} ${u === "g" ? "kg" : "l"}`;
-    const step = amount >= 100 ? 5 : 1;
-    return `${Math.round(amount / step) * step} ${u}`;
-  }
-  return `${prettyCount(Number(amount))}${u ? " " + u : ""}`;
-}
-function formatMinutes(min) {
-  if (!min) return null;
-  const h = Math.floor(min / 60), m = min % 60;
-  return h ? `${h} hr${m ? ` ${m} min` : ""}` : `${m} min`;
-}
 
 function ingredientHtml(i) {
   const amt = formatAmount(i.amount, i.unit) || i.original || "";
@@ -449,7 +400,7 @@ for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path
 const spine = COVER.spine(pageCount);
 let cover;
 for (const style of COVER_STYLES) {
-  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, barcode: !LULU, spine, fontsCss: FONTS });
+  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, barcode: !LULU && !A4, spine, fontsCss: FONTS });
   const file = path.join(OUT, `${PRE}cover-${style}.html`);
   await writeFile(file, c.html);
   await page.setViewportSize({ width: Math.round(c.W * 96), height: Math.round(c.H * 96) });
