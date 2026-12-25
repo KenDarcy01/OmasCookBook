@@ -27,17 +27,22 @@ const useSamples = process.argv.includes("--samples");
 // --lulu builds the family gift edition for Lulu: 8.5 x 11 casewrap hardback, bleed on all four page edges,
 // and book.json giftDedication in place of the public dedication. Its files are prefixed "lulu-".
 const LULU = process.argv.includes("--lulu");
+// --a4 builds the gift edition as plain A4 pages with no bleed, for office-style print-and-bind shops
+// (front and back covers come out as a two-panel cover PDF; files are prefixed "a4-").
+const A4 = process.argv.includes("--a4");
 const HARD = LULU || process.argv.includes("--hardcover");
-const PRE = LULU ? "lulu-" : HARD ? "hardcover-" : "";
-if (LULU && book.giftDedication) book.dedication = book.giftDedication;
+const PRE = A4 ? "a4-" : LULU ? "lulu-" : HARD ? "hardcover-" : "";
+if ((LULU || A4) && book.giftDedication) book.dedication = book.giftDedication;
 // KDP: premium colour on white paper, spine = pages x 0.002347 in (hardcover adds 0.189 in of board).
-const TRIM_W = LULU ? 8.5 : HARD ? 8.25 : 8, TRIM_H = HARD ? 11 : 10, BLEED = 0.125, SPINE_PER_PAGE = 0.002347;
+const TRIM_W = A4 ? 8.268 : LULU ? 8.5 : HARD ? 8.25 : 8, TRIM_H = A4 ? 11.693 : HARD ? 11 : 10, BLEED = A4 ? 0 : 0.125, SPINE_PER_PAGE = 0.002347;
 const PAGE_W = TRIM_W + (LULU ? 2 : 1) * BLEED;
 // Hardcover wrap (KDP cover calculator rules): each board is the trim plus 0.197 in wide and 0.236 in tall,
 // the printed paper wraps 0.591 in round the board edges, and a 0.4 in hinge beside the spine stays clear of text.
 // Lulu casewrap (Lulu book creation guide): 0.75 in wrap plus 0.125 in bleed round the boards, spine 0.5 in
 // for 85-140 pages, hinge about 0.25 in. Lulu shows the exact size at upload; change it here if it differs.
-const COVER = LULU
+const COVER = A4
+  ? { panelW: TRIM_W, panelH: TRIM_H, edge: 0, hinge: 0, spine: () => 0 }
+  : LULU
   ? { panelW: TRIM_W, panelH: TRIM_H, edge: 0.875, hinge: 0.25, spine: (n) => (n <= 84 ? 0.25 : n <= 140 ? 0.5 : n <= 168 ? 0.625 : 0.75) }
   : HARD
   ? { panelW: TRIM_W + 0.197, panelH: TRIM_H + 0.236, edge: 0.591, hinge: 0.4, spine: (n) => n * SPINE_PER_PAGE + 0.189 }
@@ -449,7 +454,7 @@ for (const i of want) if (sections[i]) await sections[i].screenshot({ path: path
 const spine = COVER.spine(pageCount);
 let cover;
 for (const style of COVER_STYLES) {
-  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, barcode: !LULU, spine, fontsCss: FONTS });
+  const c = coverHtml(style, { book, recipes, photos, pages: pageCount, trimW: COVER.panelW, trimH: COVER.panelH, bleed: COVER.edge, hinge: COVER.hinge, barcode: !LULU && !A4, spine, fontsCss: FONTS });
   const file = path.join(OUT, `${PRE}cover-${style}.html`);
   await writeFile(file, c.html);
   await page.setViewportSize({ width: Math.round(c.W * 96), height: Math.round(c.H * 96) });
